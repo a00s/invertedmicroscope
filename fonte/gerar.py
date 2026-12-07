@@ -1,0 +1,571 @@
+"""Gera o projeto 3MF e a visualização a partir das mesmas malhas em milímetros."""
+from pathlib import Path
+from dataclasses import dataclass
+from uuid import uuid5, NAMESPACE_URL
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile, ZIP_DEFLATED
+import json
+import math
+import sys
+
+import manifold3d as m
+import numpy as np
+import trimesh
+
+SOURCE = Path(__file__).resolve().parent
+ROOT = SOURCE.parent
+M4 = 4.5
+M5 = 5.5
+RAIL_FACE = 62
+CAMERA_D = 23.55
+LENS_D = 25.45
+RMS_PITCH = 25.4 / 36
+
+def box(x0, x1, y0, y1, z0, z1):
+    return m.Manifold.cube((x1-x0, y1-y0, z1-z0)).translate((x0,y0,z0))
+
+def cyl(d, z0, z1, x=0, y=0, n=96):
+    return m.Manifold.cylinder(z1-z0,d/2,circular_segments=n).translate((x,y,z0))
+
+def yhole(d, y0, y1, x, z, n=48):
+    return cyl(d, 0, y1-y0, n=n).rotate((-90,0,0)).translate((x,y0,z))
+
+def xhole(d, x0, x1, y, z, n=48):
+    return cyl(d, 0, x1-x0, n=n).rotate((0,90,0)).translate((x0,y,z))
+
+def prism(points,z0,z1):
+    return m.CrossSection([points]).extrude(z1-z0).translate((0,0,z0))
+
+def combine(parts):
+    return m.Manifold.batch_boolean(parts,m.OpType.Add)
+
+def cut(part, *holes):
+    return m.Manifold.batch_boolean([part,*holes],m.OpType.Subtract)
+
+def ring(d, inside, z0,z1):
+    return cyl(d,z0,z1)-cyl(inside,z0-1,z1+1)
+
+def thread(minor, major, pitch, z0, z1):
+    """Sólido com perfil helicoidal trapezoidal e tampas para operações booleanas."""
+    n = 120
+    layers = math.ceil((z1-z0)/pitch*32)
+    a = np.arange(n)*math.tau/n
+    z = np.linspace(z0,z1,layers+1)
+    phase = (z[:,None]/pitch-a[None,:]/math.tau+.5)%1-.5
+    r = minor + (major-minor)*np.clip((.37-np.abs(phase))/.24,0,1)
+    verts = np.column_stack(((r*np.cos(a)).ravel(),(r*np.sin(a)).ravel(),
+                             np.repeat(z,n)))
+    low, high = len(verts), len(verts)+1
+    verts = np.vstack((verts,[0,0,z0],[0,0,z1]))
+    a0 = np.arange(layers*n).reshape(layers,n)
+    b0 = np.roll(a0,-1,axis=1)
+    faces = np.vstack((np.stack((a0,b0,b0+n),axis=-1).reshape(-1,3),
+                       np.stack((a0,b0+n,a0+n),axis=-1).reshape(-1,3),
+                       np.column_stack((np.full(n,low),np.roll(np.arange(n),-1),np.arange(n))),
+                       np.column_stack((np.full(n,high),layers*n+np.arange(n),layers*n+np.roll(np.arange(n),-1)))))
+    return m.Manifold(m.Mesh(np.ascontiguousarray(verts,dtype=np.float32),
+                              np.ascontiguousarray(faces,dtype=np.uint32)))
+
+def slot(z0,z1):
+    return combine([box(-2.7,2.7,60,74,z0,z1),
+                    yhole(5.4,60,74,0,z0),yhole(5.4,60,74,0,z1)])
+
+def rail(z0,z1,slots,fixed):
+    body = combine([box(-29,29,62,72,z0,z1),
+                    box(-29,-22,71,91,z0,z1),box(22,29,71,91,z0,z1)])
+    return cut(body,*[slot(*span) for span in slots],
+               *[yhole(M4,60,74,x,z) for x,z in fixed])
+
+def arm(d, inside, h=10):
+    body = combine([cyl(d,0,h),prism([(-d*.41,6),(d*.41,6),(19,62),(-19,62)],0,h),
+                    box(-2.4,2.4,61.8,64.7,1,h-1)])
+    # A emenda da ponta com o anel é chanfrada no plano da impressão.
+    return cut(body,cyl(inside,-1,h+1),yhole(M4,52,67,0,h/2),
+               box(-4.4,4.4,34,57,-1,h+1))
+
+@dataclass
+class Piece:
+    name: str
+    solid: m.Manifold
+    plate: int
+    bed: tuple
+    color: str
+    group: str = 'estrutura'
+    shift: tuple = (0,0,0)
+    turn: tuple = (0,0,0)
+    visibility: str = ''
+    angle: float = 0
+
+parts = []
+def add(name,solid,plate,bed,color,group='estrutura',shift=(0,0,0),turn=(0,0,0),visibility='',angle=0):
+    parts.append(Piece(name,solid,plate,bed,color,group,shift,turn,visibility,angle))
+
+blue, steel, teal, amber = '#2c536b','#6d8392','#26988e','#e39a43'
+
+# Base com bolsos de lastro e soquete da coluna.
+base = combine([box(-86,86,-73,103,0,10),box(-34,34,58,96,9,38)])
+base = cut(base,box(-29.35,29.35,61.65,91.35,10,39),
+           *[yhole(M4,56,74,x,23) for x in (-15,15)],
+           *[yhole(12,71.9,97,x,23) for x in (-15,15)],
+           *[box(x-18,x+18,-31,55,4,11) for x in (-58,58)])
+add('Base com bolsos de lastro',base,2,(109,110),blue)
+
+bottom = rail(10,223,[(78,197)],[(x,z) for x in (-15,15) for z in (23,209,217)])
+top = rail(223,433,[(228,273),(304,427)],
+           [(x,z) for x in (-15,15) for z in (229,237,287,297)])
+# As faces dianteiras ficam sobre a mesa de impressão.
+add('Coluna inferior',bottom,1,(48,110),blue,turn=(90,0,0))
+add('Coluna superior',top,1,(130,110),blue,turn=(90,0,0))
+for i,x in enumerate((-15,15)):
+    splice = cut(box(-7,7,0,4,-21,21),
+                 *[yhole(M4,-1,5,0,z) for z in (-14,-6,6,14)])
+    add('Chapa da emenda '+str(i+1),splice,1,(185,52+60*i),steel,
+        shift=(x,72,223),turn=(90,0,0))
+
+stage = combine([box(-59,59,-32,37,0,8),
+                 prism([(-59,30),(59,30),(25,62),(-25,62)],0,8),
+                 box(-25,25,54,62,0,21)])
+# Ø19 na face do U-Slide, Ø30 na entrada inferior. O cone dá passagem ao corpo da objetiva.
+stage_opening = m.Manifold.cylinder(8,15,9.5,circular_segments=128)
+stage = cut(stage,stage_opening,cyl(30,-1,.01,n=128),cyl(19,7.99,9,n=128),
+            *[yhole(M4,51,65,x,z) for x in (-15,15) for z in (5,15)],
+            *[box(x-4.1,x+4.1,43,57,-1,21) for x in (-15,15)])
+# A face de apoio está em z=290.
+add('Platina XY manual',stage,3,(75,61),blue,shift=(0,0,282))
+
+# O furo guia a MD500 sem aperto. O ombro encosta na face inferior, em z=0.
+camera = combine([cyl(37,0,10),box(-34.10,-13,6,13,0,10),box(-50,-34,6,12,0,17),
+                  *[box(x-5,x+5,-6,9,0,10) for x in (-21,21)]])
+camera = cut(camera,cyl(CAMERA_D,-1,11),
+             m.Manifold.cylinder(.7,12.25,CAMERA_D/2,circular_segments=96),
+             *[yhole(M4,4,14,-42,z) for z in (4,13)],
+             *[cyl(M4,-1,11,x,1) for x in (-21,21)])
+add('Anel da MD500 com batente axial',camera,4,(55,27),teal,'camera',(0,0,78))
+
+# A forquilha entra pela frente e conserva uma passagem central para o USB.
+camera_frame = combine([box(-25,-15.2,-9,18,-29.2,0),box(15.2,25,-9,18,-29.2,0),
+                        box(-25,25,14.9,21,-29.2,-23)])
+# Tetos chanfrados mantêm as guias imprimíveis sem suporte.
+guide_roofs = [prism(points,-13.4,10).rotate((90,0,0)) for points in (
+    [(-21,-23.25),(-14.5,-23.25),(-14.5,-16.75)],
+    [(14.5,-16.75),(14.5,-23.25),(21,-23.25)],
+)]
+camera_frame = cut(camera_frame,box(-21.0,-14.5,-10,13.4,-27.05,-23.15),
+                   box(14.5,21.0,-10,13.4,-27.05,-23.15),*guide_roofs,
+                   box(-21.75,-20.65,-8.9,-5.7,-27.1,-23.1),
+                   *[cyl(3.55,-12,1,x,1) for x in (-21,21)])
+add('Guias inferiores da forquilha da MD500',camera_frame,3,(49,145),teal,'camera',(0,0,78))
+camera_fork = combine([box(-20.55,20.55,-32,13,-26.8,-23.45),
+                       prism([(-20.35,-5.95),(-21.35,-7.2),(-21.35,-8.3),(-20.35,-8.7)],
+                             -26.8,-23.45)])
+camera_fork = cut(camera_fork,box(-7.1,7.1,-25,14,-28,-23),
+                  box(-22,-17,-22,-19,-28,-23),
+                  box(-18.75,-17,-20,2,-28,-23),
+                  *[cyl(4.15,-28,-23,x,0) for x in (-9.8,9.8)])
+add('Forquilha inferior com trava de dedo',camera_fork,3,(49,190),amber,'camfork',(0,0,78))
+
+# As molas podem ser trocadas sem mexer na calibração. Pés de TPU encaixam no garfo.
+for i,height in enumerate((2.2,2.7,3.2)):
+    spring = combine([box(-3.1,3.1,-4.05,4.05,0,height),cyl(4.05,-1.7,.1)])
+    spring = cut(spring,box(-3.5,3.5,-3.18,3.18,.52,height-.62))
+    label = str(height).replace('.',',')
+    for j,x in enumerate((-9.8,9.8)):
+        add(f'Mola TPU {label} mm · {j+1}',spring,7,(55+i*50,70+j*38),'#76a8bb','camfork',
+            (x,0,54.55),turn=(0,90,0),visibility='somente-mesa')
+
+# Uma guia inferior mantém o carro comprido alinhado enquanto o fuso o desloca.
+lower_guide = combine([arm(52,37,10),box(-55,-29,-9,12,0,10),
+                       box(-36,-20,6,17,0,10)])
+lower_guide = cut(lower_guide,box(-50.45,-33.55,-4.45,6.45,-1,11))
+add('Guia inferior fixa do carro óptico',lower_guide,4,(52,94),teal,'guide',(0,0,187))
+
+# A MD500 calibra sua altura no rasgo da ponte; depois as duas porcas a travam.
+bridge = box(-50,-34,-4,6,67,239.5)
+camera_slot = combine([box(-44.4,-39.6,-5,7,74,144),
+                       yhole(4.8,-5,7,-42,74),yhole(4.8,-5,7,-42,144)])
+bridge = cut(bridge,camera_slot,*[cyl(3.55,225,241,x,1) for x in (-46,-38)])
+add('Ponte móvel entre objetiva e câmera',bridge,4,(201,108),teal,'obj',turn=(90,0,0))
+
+def fingerwheel(diameter, height, scallops=10):
+    return cut(cyl(diameter,0,height),
+               *[cyl(4.5,-1,height+1,
+                     diameter*.5*math.cos(i*math.tau/scallops),
+                     diameter*.5*math.sin(i*math.tau/scallops),n=32)
+                 for i in range(scallops)])
+
+# Manípulos trazem as porcas para a mão, além das nervuras traseiras da coluna.
+thumb = combine([cyl(11,0,17),fingerwheel(30,8).translate((0,0,15))])
+thumb = cut(thumb,cyl(5,-1,24),cyl(8.35,-1,3.55,n=6))
+for name,group,height,bed in (
+    ('guia inferior','guide',192,(157,31)),('objetiva','objbase',233.5,(195,31)),
+    ('lente inferior','lowerbase',334.5,(157,69)),('lente superior','lente2',366.5,(195,69)),
+    ('LED','led',410.5,(152,187))
+):
+    add(f'Manípulo traseiro {name}',thumb.rotate((-90,0,0)),3,bed,amber,group,
+        (0,73,height),turn=(-90,0,0),visibility='segunda' if group=='lente2' else '')
+
+# O parafuso solidário ao carro desliza. Só a roda com a porca gira.
+focusarm = combine([arm(43,30.5,11),box(14,44,-8,8,0,4),
+                    box(31,43,-29,29,0,4)])
+focusarm = cut(focusarm,cyl(30.5,-1,12),box(-2.7,2.7,-17.8,-14,-1,12),
+               box(12,25,-8.1,8.1,8.2,12),box(-25,-12,-8.1,8.1,8.2,12),
+               cyl(M5,-1,9,36,0),*[cyl(M4,-1,9,36,y) for y in (-24,24)])
+add('Braço fixo e guia do foco',focusarm,4,(150,54),teal,'objbase',(0,0,228))
+
+adapter = combine([cyl(30,-22,0),box(-2.35,2.35,-17.25,-14.5,-22,-5),
+                   ring(28,22,-27,-21.95),box(11.5,43,-7.5,7.5,-5,0),
+                   box(-50,-11.5,-7.5,7.5,-5,0)])
+adapter = cut(adapter,thread(9.92,10.44,RMS_PITCH,-5.7,1),
+              cyl(17.8,-28,-5.35),cyl(21.3,-.4,1),
+              cyl(M5,-6,1,36,0),*[cyl(M4,-6,1,x,1) for x in (-46,-38)],
+              m.Manifold.cylinder(3.35,2.70,5.25,circular_segments=72).translate((36,0,-3.3)))
+add('Carro RMS com fixação para ponte móvel',adapter,4,(58,171),teal,'obj',(0,0,244.5),turn=(180,0,0))
+
+cage = combine([box(30,42,-29,29,0,4.25),
+                *[box(30,42,y-5,y+5,3.9,13.55) for y in (-24,24)]])
+cage = cut(cage,cyl(M5,-1,5,36,0),
+           *[cyl(3.5,4.7,14,36,y) for y in (-24,24)])
+add('Berço da roda de foco',cage,4,(115,133),teal,'objbase',(0,0,214.45))
+
+focuswheel = cut(fingerwheel(36,9),cyl(M5,-1,10),cyl(9.65,4.7,10,n=6))
+add('Roda lateral de foco M5',focuswheel,4,(160,131),amber,'wheel',(36,0,218.84))
+
+# Tubo abaixo da objetiva e tubo de baixo formam um caminho escuro sobreposto.
+outer = combine([ring(34,30.2,0,107),ring(34,28.28,106.8,112)])
+inner = combine([ring(29.3,26.8,0,106),ring(36,23.7,0,2)])
+add('Tubo escuro superior',outer,5,(34,38),steel,'obj',(0,0,105.5),visibility='tubo')
+add('Tubo escuro inferior',inner,5,(80,38),steel,'camera',(0,0,88),visibility='tubo')
+
+lensarm = cut(arm(47,22,9),cyl(LENS_D,2,10),
+              *[cyl(M4,-1,11,x,0) for x in (-17.5,17.5)],
+              *[cyl(8.25,-1,3.4,x,0,n=6) for x in (-17.5,17.5)])
+lenscap = cut(ring(47,23,0,2.6),*[cyl(M4,-1,4,x,0) for x in (-17.5,17.5)])
+# O porta-lente desce por gravidade sobre a ponta de um M4 × 20.
+lens_lower_base = combine([box(-19,19,35,62,-11,0),box(-19,19,57,62,-4,9),
+                           box(-2.4,2.4,61.8,64.7,1,8),
+                           box(17,29,44,55,-11,-1),box(21,42,37,54,-11,-1),
+                           box(32,45,52,62,-11,-1)])
+lens_lower_base = cut(lens_lower_base,box(25.65,36.35,40.65,50.35,-12,0),
+                      cyl(M4,-12,0,39,57),cyl(8.35,-7.3,0,39,57,n=6),
+                      yhole(M4,55,67,0,4.5))
+add('Guia e porca da lente inferior',lens_lower_base,6,(180,157),teal,'lowerbase',
+    (0,0,330))
+lens_lower = combine([cyl(47,0,9),box(7,19,14,30,0,9),
+                        prism([(7,25),(19,25),(36,41),(26,45)],3.6,9),
+                        box(26,36,41,50,-13,9),box(29,45,47,62,3.4,9)])
+lens_lower = cut(lens_lower,cyl(22,-1,10),cyl(LENS_D,2,10),
+                 *[cyl(M4,-1,11,x,0) for x in (-17.5,17.5)],
+                 *[cyl(8.25,-1,3.4,x,0,n=6) for x in (-17.5,17.5)])
+add('Porta-lente 1 Ø25',lens_lower,6,(111,173),amber,'lente1',(0,0,330),turn=(180,0,0))
+lower_knob = combine([cyl(10,0,6),fingerwheel(22,5,8).translate((0,0,5))])
+lower_knob = cut(lower_knob,cyl(7.10,-1,3.8),cyl(3.75,-1,11))
+lower_knob = combine([lower_knob,*[
+    cyl(.68,.75,3.6,3.72*math.cos(i*math.tau/3),3.72*math.sin(i*math.tau/3),n=24)
+    for i in range(3)
+]])
+add('Manípulo de altura da lente inferior',lower_knob.rotate((180,0,0)),6,(183,197),
+    amber,'lowerknob',(39,57,313.6),turn=(180,0,0))
+add('Anel de retenção lente 1',lenscap,5,(134,136),amber,'lente1',(0,0,339))
+add('Porta-lente 2 Ø25',lensarm,5,(189,56),amber,'lente2',(0,0,362),visibility='segunda')
+add('Anel de retenção lente 2',lenscap,5,(189,136),amber,'lente2',(0,0,371),visibility='segunda')
+
+ledarm = cut(arm(47,25,9),*[cyl(M4,-1,10,x,0) for x in (-19,19)])
+cassette = combine([ring(32,14,0,4.9),box(-24.6,24.6,-6.5,6.5,0,4.9)])
+cassette = cut(cassette,cyl(14,-1,6),cyl(20.25,1.3,6),
+               *[cyl(M4,-1,6,x,0) for x in (-19,19)],
+               *[box(x-1.6,x+1.6,-15,-.5,-1,2.8) for x in (-8.7,8.7)],
+               *[box(x-2,x+2,-2.5,2.5,-1,2.8) for x in (-8.7,8.7)])
+lid = combine([ring(32,16,0,3),box(-24.6,24.6,-5,5,0,3),
+               *[box(-2.5,2.5,y-1.1,y+1.1,-1.7,.1) for y in (-8.5,8.5)]])
+lid = cut(lid,cyl(16,-.05,4),*[cyl(M4,-1,4,x,0) for x in (-19,19)])
+add('Braço regulável do LED',ledarm,5,(51,109),amber,'led',(0,0,406))
+add('Cartucho do LED com canais de contato',cassette,5,(49,174),amber,'ledseat',(0,0,415))
+add('Presilha do LED com dois parafusos',lid,5,(149,190),blue,'ledcap',(0,0,419.9),turn=(180,0,0))
+
+# Uma lingueta lateral flexiona no plano de impressão e indexa o disco pela borda.
+apertures = (3,5,7,10,14,18)
+dia_arm = combine([arm(45,18.3,8),box(16,30,-7,7,0,8),
+                   box(-5,4,-39.9,-20,0,8),box(3.9,24,-39.9,-37.9,0,8),
+                   cyl(2.1,0,10.45,24,-37.45)])
+dia_arm = cut(dia_arm,cyl(18.3,-1,9),cyl(M4,-1,9,24,0))
+
+def aperture_number(number,angle):
+    segments = (
+        (-.85,.85,1.66,2.18),(.68,1.20,.08,1.91),(.68,1.20,-1.91,-.08),
+        (-.85,.85,-2.18,-1.66),(-1.20,-.68,-1.91,-.08),
+        (-1.20,-.68,.08,1.91),(-.85,.85,-.26,.26),
+    )
+    digits = {'0':'012345','1':'12','3':'01236','4':'1256','5':'02356','7':'012','8':'0123456'}
+    value = str(number)
+    for i,digit in enumerate(value):
+        shift = (i-(len(value)-1)/2)*2.85
+        for segment in digits[digit]:
+            x0,x1,y0,y1 = segments[int(segment)]
+            yield box(x0+shift,x1+shift,y0,y1,2.22,3).rotate((0,0,angle+90)).translate(
+                (31.7*math.cos(math.radians(angle)),31.7*math.sin(math.radians(angle)),0))
+
+dia_disc = cut(cyl(74,0,2.8,n=180),cyl(M4,-1,4),
+               *[cyl(d,-1,4,-24*math.cos(i*math.tau/6),-24*math.sin(i*math.tau/6))
+                 for i,d in enumerate(apertures)],
+               *[cyl(4.0,-1,4,37.55*math.cos(math.radians(-90+i*60)),
+                     37.55*math.sin(math.radians(-90+i*60))) for i in range(6)],
+               *[mark for i,d in enumerate(apertures) for mark in aperture_number(d,-90+i*60)])
+add('Braço ajustável do diafragma',dia_arm,6,(55,70),teal,'dia',(0,0,307))
+add('Disco do diafragma · seis aberturas',dia_disc,6,(148,91),'#465261','diadisc',(24,0,315.25))
+dia_thumb = combine([cyl(11,0,10),fingerwheel(19,6,8).translate((0,0,8))])
+dia_thumb = cut(dia_thumb,cyl(5,-1,15),cyl(8.35,-1,3.55,n=6))
+add('Manípulo traseiro do diafragma',dia_thumb.rotate((-90,0,0)),6,(53,150),amber,'dia',
+    (0,73,311),turn=(-90,0,0))
+
+PLATES = ['Colunas e emenda','Base com lastro','Platina XY e manípulos',
+          'Câmera e foco RMS','Porta-lentes, tubos e LED','Diafragma e ajuste da lente inferior','Molas da câmera · usar TPU']
+CORE = 'http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
+PROD = 'http://schemas.microsoft.com/3dmanufacturing/production/2015/06'
+BAMBU = 'http://schemas.bambulab.com/package/2021'
+REL = 'http://schemas.openxmlformats.org/package/2006/relationships'
+MODEL_REL = 'http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel'
+IDENTITY = '1 0 0 0 1 0 0 0 1'
+
+def xml(element):
+    return ET.tostring(element,encoding='utf-8',xml_declaration=True)
+
+def model_root():
+    return ET.Element('model',{'unit':'millimeter','xmlns':CORE,'xmlns:p':PROD,
+                              'xmlns:BambuStudio':BAMBU,'requiredextensions':'p'})
+
+def meta(node,key,value):
+    return ET.SubElement(node,'metadata',key=key,value=str(value))
+
+def title(node,key,value):
+    ET.SubElement(node,'metadata',name=key).text = value
+
+def unique(key):
+    return str(uuid5(NAMESPACE_URL,'microscopio-invertido/'+str(key)))
+
+def mesh(solid):
+    if solid.status() != m.Error.NoError or len(solid.decompose()) != 1:
+        raise ValueError(f'Sólido inválido: {solid.status()}, {len(solid.decompose())} componentes')
+    raw = solid.to_mesh()
+    result = trimesh.Trimesh(vertices=raw.vert_properties[:,:3].astype(float),
+                             faces=raw.tri_verts,process=False)
+    if not result.is_watertight or not result.is_winding_consistent or result.volume <= 0:
+        raise ValueError('Malha aberta ou com orientação inválida')
+    return result
+
+def fmt(v):
+    return f'{v:.7g}'
+
+def model_file(obj_id,vertices,faces):
+    root = model_root()
+    res = ET.SubElement(root,'resources')
+    obj = ET.SubElement(res,'object',id=str(obj_id),type='model',attrib={'p:UUID':unique('mesh'+str(obj_id))})
+    geometry = ET.SubElement(obj,'mesh')
+    nodes = ET.SubElement(geometry,'vertices')
+    for x,y,z in vertices:
+        ET.SubElement(nodes,'vertex',x=fmt(x),y=fmt(y),z=fmt(z))
+    nodes = ET.SubElement(geometry,'triangles')
+    for i,j,k in faces:
+        ET.SubElement(nodes,'triangle',v1=str(i),v2=str(j),v3=str(k))
+    return xml(root)
+
+def assembly():
+    output = []
+    for p in parts:
+        try:
+            geo = mesh(p.solid)
+        except ValueError as exc:
+            raise ValueError(f'{p.name}: {exc}') from exc
+        output.append((p,geo))
+    return output
+
+def write_3mf(assembly,settings):
+    document = model_root()
+    title(document,'Application','Creality_Print V7.2.1.5476 Release')
+    title(document,'BambuStudio:3mfVersion','1')
+    title(document,'Title','Microscópio invertido K1C')
+    resources = ET.SubElement(document,'resources')
+    build = ET.SubElement(document,'build',{'p:UUID':unique('build')})
+    config = ET.Element('config')
+    refs = ET.Element('Relationships',xmlns=REL)
+    plates = [ET.Element('plate') for _ in PLATES]
+    bounds = [[] for _ in PLATES]
+    for i,(plate,name) in enumerate(zip(plates,PLATES),1):
+        meta(plate,'plater_id',i)
+        meta(plate,'plater_name',name)
+        meta(plate,'locked','false')
+    assembled = ET.Element('assemble')
+    path = ROOT/'Microscopio_K1C.3mf'
+    with ZipFile(path,'w',ZIP_DEFLATED) as out:
+        for i,(part,geo) in enumerate(assembly,1):
+            geo = mesh(part.solid.rotate(part.turn))
+            midpoint = geo.bounds.mean(axis=0)
+            center = np.array([midpoint[0],midpoint[1],geo.bounds[0,2]])
+            vertex = geo.vertices-center
+            bed = np.array([*part.bed,0])
+            lo,hi = geo.bounds-center+bed
+            if np.any(lo[:2]<2) or np.any(hi[:2]>218) or hi[2]>250:
+                raise ValueError(f'Fora da mesa: {part.name}: {lo} {hi}')
+            for other,a,b in bounds[part.plate-1]:
+                if np.all(np.minimum(hi[:2],b[:2])-np.maximum(lo[:2],a[:2])>0):
+                    raise ValueError(f'Mesas sobrepostas: {part.name} / {other}')
+            bounds[part.plate-1].append((part.name,lo,hi))
+            print(f'{part.plate}  {part.name:42s} {hi-lo}')
+            child, parent = i*2-1,i*2
+            mesh_path = f'/3D/Objects/object_{i}.model'
+            ET.SubElement(refs,'Relationship',Id=f'rel-{i}',Type=MODEL_REL,Target=mesh_path)
+            out.writestr(mesh_path[1:],model_file(child,vertex,geo.faces))
+            obj = ET.SubElement(resources,'object',id=str(parent),type='model',attrib={'p:UUID':unique(parent)})
+            ET.SubElement(ET.SubElement(obj,'components'),'component',
+                          {'p:path':mesh_path,'objectid':str(child),'p:UUID':unique('component'+str(i)),
+                           'transform':IDENTITY+' 0 0 0'})
+            x,y,z = bed
+            column = (part.plate-1) % math.ceil(math.sqrt(len(PLATES)))
+            row = (part.plate-1) // math.ceil(math.sqrt(len(PLATES)))
+            transform = f'{IDENTITY} {fmt(x+264*column)} {fmt(y-264*row)} 0'
+            ET.SubElement(build,'item',objectid=str(parent),transform=transform,printable='1',
+                          attrib={'p:UUID':unique('item'+str(i))})
+            node = ET.SubElement(config,'object',id=str(parent))
+            meta(node,'name',part.name)
+            meta(node,'extruder',2 if part.plate == 7 else 1)
+            if part.plate == 4:
+                meta(node,'layer_height','0.12')
+            if part.name.startswith(('Coluna','Tubo escuro')):
+                meta(node,'brim_type','outer_only')
+                meta(node,'brim_width','1.5' if part.name.startswith('Coluna') else '3')
+            sub = ET.SubElement(node,'part',id=str(child),subtype='normal_part')
+            meta(sub,'name',part.name)
+            meta(sub,'matrix','1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1')
+            ET.SubElement(sub,'mesh_stat',dict.fromkeys(('edges_fixed','degenerate_facets','facets_removed',
+                                                        'facets_reversed','backwards_edges'),'0'))
+            instance = ET.SubElement(plates[part.plate-1],'model_instance')
+            meta(instance,'object_id',parent)
+            meta(instance,'instance_id',0)
+            meta(instance,'identify_id',i)
+            ET.SubElement(assembled,'assemble_item',object_id=str(parent),instance_id='0',
+                          transform=transform,offset='0 0 0')
+        config.extend(plates)
+        config.append(assembled)
+        out.writestr('3D/3dmodel.model',xml(document))
+        out.writestr('3D/_rels/3dmodel.model.rels',xml(refs))
+        root_rel = ET.Element('Relationships',xmlns=REL)
+        ET.SubElement(root_rel,'Relationship',Id='rel-model',Type=MODEL_REL,Target='/3D/3dmodel.model')
+        out.writestr('_rels/.rels',xml(root_rel))
+        types = ET.Element('Types',xmlns='http://schemas.openxmlformats.org/package/2006/content-types')
+        for ext,typ in [('rels','application/vnd.openxmlformats-package.relationships+xml'),
+                        ('model','application/vnd.ms-package.3dmanufacturing-3dmodel+xml'),
+                        ('config','application/octet-stream')]:
+            ET.SubElement(types,'Default',Extension=ext,ContentType=typ)
+        out.writestr('[Content_Types].xml',xml(types))
+        out.writestr('Metadata/project_settings.config',settings)
+        out.writestr('Metadata/model_settings.config',xml(config))
+
+def representation(geometry,name,group,position,color,visibility='',angle=0):
+    geo = mesh(geometry)
+    return dict(name=name,group=group,position=position,color=color,visibility=visibility,angle=angle,
+                vertices=geo.vertices.astype('<f4').tobytes().hex(),
+                faces=geo.faces.astype('<u4').tobytes().hex())
+
+def hardware():
+    metal = '#b7c1c9'
+    items = []
+
+    def show(solid,label,group,position,color=metal,visibility='ferragens'):
+        items.append(representation(solid,label,group,position,color,visibility))
+
+    def screw(d,length,group,position,label,orientation=(0,0,0),head=True):
+        shape = cyl(d,-length,.1)
+        if head:
+            shape = combine([shape,cyl(d*1.72,0,d*.63)])
+        show(shape.rotate(orientation),label,group,position)
+
+    def nut(d,across,height,group,position,orientation=(0,0,0)):
+        shape = (cyl(across/math.cos(math.pi/6),0,height,n=6)-cyl(d,-1,height+1))
+        show(shape.rotate(orientation),f'Porca M{d}',group,position)
+
+    for label,group,z in (
+        ('guia inferior','guide',192),('objetiva','objbase',233.5),
+        ('lente inferior','lowerbase',334.5),('lente superior','lente2',366.5),('LED','led',410.5),('diafragma','dia',311)
+    ):
+        screw(4,20,group,(0,57,z),f'M4 × 20 do trilho · {label}',(90,0,0))
+        nut(4,7,3.2,group,(0,73,z),(-90,0,0))
+    for x in (-15,15):
+        for z,y,l in ((23,58,20),(209,62,20),(217,62,20),(229,62,20),(237,62,20),(287,57,20),(297,57,20)):
+            screw(4,l,'estrutura',(x,y,z),'M4 × 20 · fixação estrutural',(90,0,0))
+            nut(4,7,3.2,'estrutura',(x,76 if z in (209,217,229,237) else 72,z),(-90,0,0))
+
+    lens_screw = combine([cyl(4,-20,.1),cyl(7,0,4)]).rotate((180,0,0))
+    show(lens_screw,'M4 × 20 · altura da lente inferior','lowerknob',(39,57,313.4))
+    nut(4,7,3.2,'lowerbase',(39,57,322.7))
+    screw(4,16,'dia',(24,0,318.05),'M4 × 16 · eixo do diafragma')
+    nut(4,7,3.2,'dia',(24,0,307),(180,0,0))
+    for z in (82,91):
+        screw(4,20,'camera',(-42,12,z),'M4 × 20 · calibração da MD500',(-90,0,0))
+        nut(4,7,3.2,'camera',(-42,-4,z),(90,0,0))
+    for x in (-46,-38):
+        screw(4,16,'obj',(x,1,244.5),'M4 × 16 · união da ponte ao carro')
+    for x in (-21,21):
+        screw(4,20,'camera',(x,1,88),'M4 × 20 · fixação das guias inferiores')
+    for group,z in (('lente1',341.6),('lente2',373.6)):
+        for x in (-17.5,17.5):
+            screw(4,12,group,(x,0,z),'M4 × 12 · anel de retenção da lente')
+            nut(4,7,3.2,group,(x,0,z-11.6+3.4),(180,0,0))
+
+    for x in (-19,19):
+        screw(4,20,'ledscrews',(x,0,422.9),'M4 × 20 · presilha do LED')
+        nut(4,7,3.2,'led',(x,0,406),(180,0,0))
+    for y in (-24,24):
+        screw(4,12,'objbase',(36,y,232),'M4 × 12 · berço da roda de foco')
+    lead = combine([cyl(4.95,-50,-2.5),m.Manifold.cylinder(2.8,2.4,4.7,circular_segments=72).translate((0,0,-2.8))])
+    show(lead,'M5 × 50 escareado · fuso de ajuste fino','obj',(36,0,244.5))
+    nut(5,8,3.9,'obj',(36,0,239.5),(180,0,0))
+    nut(5,8,3.9,'wheel',(36,0,223.54))
+    return items
+
+
+def write_view(assembly,bundle):
+    import base64
+    import gzip
+
+    data = [representation(p.solid,p.name,p.group,p.shift,p.color,p.visibility,p.angle) for p,_ in assembly]
+    # As molas já comprimidas aparecem na montagem, na altura do batente.
+    compressed_pad = cut(box(-3.1,3.1,-4.05,4.05,0,1.7),
+                         box(-3.5,3.5,-3.18,3.18,.43,1.16))
+    data += [representation(compressed_pad,
+                            'Mola TPU · compressão ilustrada','camfork',(x,0,54.55),'#76a8bb')
+             for x in (-9.8,9.8)]
+    star = cut(cyl(19.68,0,1.7),
+               *[cyl(4.5,-1,2.7,10.45*math.cos(math.radians(angle)),
+                     10.45*math.sin(math.radians(angle)),n=40)
+                 for angle in range(30,360,60)])
+    data += [
+        representation(combine([cyl(26.97,-21.75,0),cyl(23.14,-.1,13)]),
+                       'AmScope MD500','camunit',(0,0,78),'#222b32'),
+        representation(combine([cyl(24,0,22),cyl(23,21.9,37),cyl(17,36.9,44)]),
+                       'Objetiva 20× estimada','obj',(0,0,244.5),'#d0bea6'),
+        representation(box(-40.1,40.1,-13.1,13.1,0,1.25),'U-Slide','amostra',(0,0,290),'#a2e3d3'),
+        representation(cyl(24.9,0,5),'Lente inferior','lente1',(0,0,332),'#b6dad7'),
+        representation(cyl(24.9,0,5),'Lente superior','lente2',(0,0,364),'#b6dad7','segunda'),
+        representation(combine([star,cyl(5,-2.3,.1)]),
+                       'LED estrela · emissor para baixo','ledchip',(0,0,416.3),'#d0d5da'),
+        representation(cyl(4,-.38,0), 'Emissor do LED','ledchip',(0,0,414),'#ffe283'),
+        *[representation(box(x-1.1,x+1.1,-13,1.4,0,.42),
+                         f'Contato de lâmina {sign} · exemplo de posição','ledcontacts',
+                         (0,0,416.02),color)
+          for x,sign,color in [(-8.7,'+', '#e26051'),(8.7,'−','#64a8e8')]],
+        representation(combine([box(-5,5,-4,4,-21.3,-.05),
+                                box(-3,3,-32,0,-29,-20.8),
+                                cyl(6,-29,-13)]),
+                       'Envelope estimado do USB','usb',(0,0,56.25),'#a16fd1'),
+    ]
+    data.extend(hardware())
+    payload = base64.b64encode(gzip.compress(json.dumps(data,separators=(',',':')).encode(),mtime=0)).decode()
+    page = (SOURCE/'visual.html').read_text()
+    script = bundle.read_text()
+    (ROOT/'Microscopio_3D.html').write_text(page.replace('<!--GEOMETRIA-->',payload)
+                                          .replace('/*VISUALIZADOR*/',script))
+
+if __name__ == '__main__':
+    assembly_data = assembly()
+    write_3mf(assembly_data,(SOURCE/'Materiais_K1C.json').read_bytes())
+    if len(sys.argv)>1:
+        write_view(assembly_data,Path(sys.argv[1]))

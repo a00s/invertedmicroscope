@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microscópio invertido</title>
+<style>
+:root{color-scheme:dark;--ink:#f2f4ef;--muted:#a9b5b7;--line:#374647;--accent:#99d9c8;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#131e20;color:var(--ink)}header{display:flex;align-items:end;justify-content:space-between;padding:18px 26px;border-bottom:1px solid var(--line);gap:10px}h1{font-size:clamp(23px,3vw,34px);line-height:1.04;font-weight:650;margin:0;letter-spacing:-.045em}header small{color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 325px;min-height:calc(100dvh - 74px)}
+#viewer{position:relative;min-height:590px;height:calc(100dvh - 74px);background:#263638;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}aside{padding:18px 20px;overflow:auto;max-height:calc(100dvh - 74px);border-left:1px solid var(--line);background:#172326}
+.toolbar{position:absolute;top:15px;left:15px;display:flex;gap:7px;flex-wrap:wrap}
+button{color:var(--ink);background:#203134;border:1px solid #546b6e;border-radius:6px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--accent)}
+#explain{position:absolute;bottom:15px;left:15px;right:15px;font-size:13px;color:#d9e7e4;pointer-events:none}
+.fine-actions{display:flex;gap:6px;margin:6px 0 11px}.fine-actions button{padding:5px 8px}#part{font-weight:680;min-height:1.4em}h2{font-size:14px;color:var(--accent);margin:14px 0 8px}h2:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 6px;margin:6px 0;font-size:13px}.row output{font-variant-numeric:tabular-nums;color:#c3dfda}.row input{grid-column:span 2;width:100%;margin:2px 0}.check{display:flex;align-items:center;gap:6px;font-size:13px;margin:5px 0}input{accent-color:#80c8b7}select{color:inherit;background:#203134;border:1px solid #546b6e;border-radius:4px;padding:3px 6px}p{font-size:12px;color:var(--muted);margin:10px 0;line-height:1.55}.warn{color:#ffd289}
+@media(max-width:760px){header{padding:12px 14px}main{display:block}#viewer{height:60vh;min-height:390px}aside{max-height:none;border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header><h1>Microscópio invertido</h1><small>Montagem · K1C</small></header>
+<main>
+<section id="viewer" aria-label="Montagem interativa em 3D">
+ <div class="toolbar"><button id="iso">Perspectiva</button><button id="front">Frente</button><button id="back">Traseira</button><button id="focusDetail">Detalhe do foco</button><button id="cameraDetail">Encaixe da câmera</button><button id="ledDetail">LED desmontado</button><button id="diaDetail">Diafragma</button><button id="lowerDetail">Lente inferior</button><button id="reset">Restaurar ajustes</button></div>
+ <div id="explain"><div id="part" aria-live="polite"></div><div id="viewhint">Arraste para girar · role para aproximar · clique numa peça para identificá-la</div></div>
+</section>
+<aside aria-label="Ajustes mecânicos">
+<h2>Amostra</h2><div id="sample-controls"></div>
+<h2>Imagem</h2><div id="image-controls"></div>
+<div class="fine-actions"><button id="focusDown">Baixar ¼ volta</button><button id="focusUp">Subir ¼ volta</button></div>
+<label class="check"><input id="hardware" type="checkbox" checked> Mostrar parafusos e porcas</label>
+<label class="check"><input id="shroud" type="checkbox" checked> Tubo escuro telescópico</label>
+<label class="check"><input id="usb" type="checkbox" checked> Mostrar envelope do USB</label>
+<label class="check"><input id="detach" type="checkbox"> Retirar câmera</label>
+<h2>Iluminação</h2><div id="light-controls"></div>
+<label class="check"><input id="lens2" type="checkbox" checked> Instalar a segunda lente</label>
+<label class="check"><input id="diaphragm" type="checkbox" checked> Mostrar diafragma</label>
+<label class="check" for="aperture">Abertura <select id="aperture">
+<option value="0">Ø3 mm</option><option value="1">Ø5 mm</option><option value="2">Ø7 mm</option>
+<option value="3">Ø10 mm</option><option value="4" selected>Ø14 mm</option><option value="5">Ø18 mm</option>
+</select></label>
+<p id="status" aria-live="polite"></p>
+<p id="detail-note">A roda lateral move a objetiva e a câmera juntas. A platina e a iluminação ficam na coluna.</p>
+</aside>
+</main>
+<script type="application/octet-stream" id="geometry"><!--GEOMETRIA--></script>
+<script>/*VISUALIZADOR*/</script>
+</body></html>
