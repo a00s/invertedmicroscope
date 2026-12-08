@@ -94,7 +94,7 @@ If you only want a first image, build the frame, stage and camera carriage first
 
 ## Illustrated assembly
 
-Lay out the parts on a clean table with the [fastener list](#fasteners-materials-and-tools) nearby. Each drawing highlights the piece being installed. Gray shows the parts already in place. Arrows show the direction of assembly. Some drawings crop the column to show the connection more clearly.
+Lay out the parts on a clean table with the [fastener list](#fasteners-materials-and-tools) nearby. Read each illustration from left to right. The left panel shows the whole microscope in light gray, with the part being installed highlighted in orange at its final location. The right panel zooms in on the connection and uses arrows to show how it fits.
 
 [Frame](#frame) · [Stage and guides](#stage-and-fixed-guides) · [Focus assembly](#moving-focus-assembly) · [Camera](#removable-camera) · [Light shields](#light-shields) · [Condenser and aperture](#condenser-lenses-and-aperture) · [LED](#led-cartridge)
 
