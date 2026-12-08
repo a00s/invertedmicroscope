@@ -4,9 +4,9 @@ A DIY transmitted-light microscope designed for a Creality K1C. The slide rests 
 
 ![CAD preview of the assembled inverted microscope, with the illumination above the stage and the objective and camera below](docs/images/microscope-assembly.png)
 
-**Project files** · [Seven-plate Creality Print project](Microscopio_K1C.3mf) · [Interactive 3D viewer](Microscopio_3D.html) · [Portuguese assembly guide](LEIA-ME.md)
+**Project files** · [Seven-plate Creality Print project](Microscopio_K1C.3mf) · [Interactive 3D viewer](Microscopio_3D.html)
 
-Download the 3MF and open it as a project in Creality Print. Download the HTML and open it locally in a browser to rotate the model and try the adjustments offline. The viewer controls and the detailed assembly guide are in Portuguese.
+Download the 3MF and open it as a project in Creality Print. Download the HTML and open it locally in a browser to rotate the model and try the adjustments offline. The viewer controls are in Portuguese. The full English assembly tutorial is below.
 
 [Printed kit](#what-comes-in-the-printable-kit) · [Hardware and optics](#what-you-supply) · [Printing](#printing) · [Illustrated assembly](#illustrated-assembly) · [First focus](#first-focus) · [Troubleshooting](#troubleshooting)
 
@@ -95,6 +95,8 @@ If you only want a first image, build the frame, stage and camera carriage first
 ## Illustrated assembly
 
 Lay out the parts on a clean table with the [fastener list](#fasteners-materials-and-tools) nearby. The numbered callouts identify parts and the arrows show insertion directions. Some drawings crop the column to show the connection more clearly.
+
+[1. Lower column](#1-seat-the-lower-column) · [2. Column splice](#2-join-the-column-halves) · [3. Stage and guides](#3-fit-the-stage-and-the-two-guide-arms) · [4. Focus carriage](#4-assemble-the-moving-focus-carriage) · [5. Camera](#5-mount-and-release-the-camera) · [6. Light shields](#6-add-the-telescoping-light-shields) · [7. Condenser and aperture](#7-fit-the-lighting-stack) · [8. LED cartridge](#8-fit-the-led-cartridge)
 
 ### Before you start
 
@@ -202,12 +204,12 @@ Lay out the parts on a clean table with the [fastener list](#fasteners-materials
 | 3 | Sliding fork, plate 3, with two TPU springs from plate 7 |
 | 4 | AmScope MD500 |
 
-1. Put two M4 × 20 screws through the camera stop ring's side bracket and the bridge slot. Fit the nuts on the other side. The ring must sit flat against the bridge with its open side facing down toward the camera. Place it near the bottom of the slot as shown in the viewer, then tighten enough to hold it for assembly. These are the **camera calibration screws**.
+1. Put two M4 × 20 screws through the camera stop ring's side bracket and the bridge slot. Fit the nuts on the other side. The ring must sit flat against the bridge. Its Ø23.55 mm bore receives the camera nose from below. Place it near the bottom of the slot as shown in the viewer, then tighten enough to hold it for assembly. These are the **camera calibration screws**.
 2. Align the two fork tracks beneath the ring, with their open ends facing the front of the microscope. Secure the guide assembly with the other two M4 × 20 screws through the ring. Check that the fork slides in and the tab engages while the camera is still out.
 3. Push one matching pair of TPU springs into the two holes in the fork. Begin with **2.2 mm**. The springs contact the camera near the bottom edges, and the slot between them clears the USB connector.
 4. Unplug the camera. Lift it into the stop ring from below, sensor end up, until the shoulder of the wider body meets the underside of the ring. Orient the USB socket and hold the camera there while sliding the fork in from the front. Press lightly until its tab clicks.
 5. Check that the camera shoulder still touches the ring when you let go. Use a taller pair only if it can drop away from the stop. If the fork takes more than light finger pressure, withdraw it and check the spring height and orientation.
-6. Plug the USB cable in and leave a relaxed bend so it can move with the camera. Turn the focus wheel slowly through the range you plan to use and check that the cable can follow without pulling the camera sideways or touching the base.
+6. Plug the USB cable in and leave a relaxed bend so it can move with the camera. Turn the focus wheel slowly through the range you plan to use and check that the cable can follow without pulling the camera sideways or touching the base. At the reference camera position the bare rear of the MD500 is estimated to be 46 mm above the base surface. Actual plug length and bend clearance depend on the USB cable.
 7. To remove the MD500 later, unplug the cable, support the camera with one hand, press the fork tab inward and pull the fork out toward you. Lower the camera straight down. To reinstall it, lift it back to the same stop, slide the fork in again and reconnect USB. Keep the two calibration screws on the bridge tight during removal and reinstallation.
 
 **Checkpoint.** With the fork latched, the camera should sit against its stop and remain in place when you gently take the weight off your hand.
@@ -224,7 +226,7 @@ Lay out the parts on a clean table with the [fastener list](#fasteners-materials
 
 1. Identify the **wide upper shield** by the small collar at one end. That collar faces up toward the RMS holder. The **narrow lower shield** has a wider foot that faces down toward the camera ring.
 2. Push the narrow shield into the open end of the wide shield so the pair is short enough to fit between the camera ring and the objective holder. Place the narrow shield down around the camera's nose, resting its foot on the printed ring.
-3. Slide the wide shield up until its collar locates on the short neck below the RMS holder. If the collar slides back down, a thin removable shim at that joint can hold it.
+3. Slide the wide shield up until its Ø28.28 mm collar locates on the Ø28 mm neck below the RMS holder. If the collar slides back down, a thin removable shim at that joint can hold it.
 4. Check that there is overlap between the shields at your chosen camera spacing and that neither shield bottoms out. Withdraw the shields while setting the initial camera spacing if they limit your access.
 
 **Checkpoint.** Looking through the empty path with the camera removed, the two tubes should share the same centerline and the center should be clear.
@@ -243,7 +245,7 @@ Lay out the parts on a clean table with the [fastener list](#fasteners-materials
 1. Lay out the four supports in vertical order. From top to bottom they are **LED, upper lens, lower lens, aperture disk**. The four supports use the column slot above the stage. Insert one M4 × 20 through the back of each support from its front side. Fit the thin washer and knob behind the column.
 2. Put the disk support closest to the stage. Pass its M4 × 16 axle through the center of the disk and support, with the engraved numbers facing up. Fit the washer and nut. Tighten until the disk sits flat and still turns easily. Rotate it to the next click. Read the number at the front tab and check that the corresponding hole is centered over the support opening.
 3. Fit the lower condenser guide above the disk. Push an M4 nut down into the hex pocket in that guide. Thread the M4 × 20 socket-head screw up into the nut from below, then press the small side knob over the screw head. Lower the moving condenser holder into the guide from above until it rests on the screw tip.
-4. Seat each Ø25 mm lens in its circular recess. Put the retaining ring over it and fit two M4 × 12 screws and nuts. Tighten the two sides alternately with light finger pressure. The lens should sit flat in its recess without rocking.
+4. Seat each nominal Ø25 mm lens in its Ø25.45 mm recess. The reference lens was listed at about 6.5 mm thick. If a lens rattles, add a thin soft shim at its rim. Put the retaining ring over it and fit two M4 × 12 screws and nuts. Tighten the two sides alternately with light finger pressure. The lens should sit flat in its recess without rocking.
 5. Use the **rear knob** to set the starting height of the lower condenser assembly. Start close to the viewer's reference positions of **307 mm for the aperture arm** and **330 mm for the lower holder**, measured from the underside of the base. Now turn the **side knob** to make small changes, about **0.7 mm per turn** with a standard M4 screw, across roughly **6 mm** of designed travel.
 6. Fit the upper condenser holder and then the LED arm above it. Leave enough distance between the arms for their brackets and rear knobs to move independently. Align the open centers with the hole in the stage.
 
@@ -271,7 +273,7 @@ Lay out the parts on a clean table with the [fastener list](#fasteners-materials
 ### First focus
 
 1. **Check the camera feed.** Turn on the computer's live view for the MD500. With a light above the stage, cover and uncover the stage opening. The image should get darker and brighter.
-2. **Choose a simple target.** Put a high-contrast test slide over the hole. Start with a thin coverslip facing the objective below the stage. For a chamber such as the U-Slide, verify that the window facing down is compatible with the objective and that the chamber can be used in that orientation.
+2. **Choose a simple target.** Put a high-contrast test slide over the hole. Start with a thin coverslip facing the objective below the stage. For the U-Slide reference build, the two faces differ: roughly 0.9 mm slide glass on one side and a 0.13–0.16 mm coverslip on the other. The 0.17 objective is intended for a thin coverslip facing down toward it. Check that the chamber can sit in that orientation without leaking.
 3. **Set the optical spacing.** Start near the viewer's reference spacing, about **154 mm from the objective shoulder to the estimated sensor plane**. Treat this as a starting point for the MD500. The objective's **160 mm** marking specifies a mechanical tube length. Use the MD500 slot on the bridge to adjust the actual image spacing. Keep the objective clear of the glass, support the camera mount if you loosen its screws, and retighten both screws when you have found a working position.
 4. **Bring the carriage to the sample.** Starting low, support the carriage while you set its coarse height. Watch the gap between the objective and the slide from the side. Tighten the arm before using the fine-focus wheel. Raise the carriage in small steps and stop before the objective can touch the glass.
 5. **Fine-focus with the main wheel.** Watch a dark edge or line in the live image as you turn the wheel. Go a little past the best image only if there is safe clearance, then approach the best position from the same direction to take up any play in the mechanism.
@@ -304,6 +306,6 @@ Lay out the parts on a clean table with the [fastener list](#fasteners-materials
 | The lower condenser does not move with its side knob | Confirm that the nut is trapped in the printed guide and that the holder's tongue rests on the end of the M4 screw. Check for rubbing against the aperture assembly or the lens above. |
 | The lighting is bright in the center and dark at the edges | Use the larger aperture, align the LED and lens centers, and compare the field while changing the lower condenser height. Test with one condenser before adding the second. |
 
-See the [detailed Portuguese guide](LEIA-ME.md) for tolerances, setup notes and source regeneration. The illustrations show the CAD design. Check physical fit, motion and optical performance on the assembled instrument.
-
 **Validation so far.** The print layout was checked in Creality Print, and the adjustment paths and clearances were checked in CAD. Verify real part fit, camera retention, focus, image quality and illumination on the assembled microscope.
+
+[Notas originais em português](LEIA-ME.md)
