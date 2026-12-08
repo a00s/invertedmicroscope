@@ -125,48 +125,56 @@ Lay out the parts on a clean table with the [fastener list](#fasteners-materials
 
 ![Place the lower column in the base](docs/images/assembly/01-base-column.png)
 
-**Parts**  
+**Parts**
+
 Base (plate 2) and lower column (plate 1).
 
 Set the base flat. Face the long slot toward you and the raised ribs away from you. Lower the column foot into the socket.
 
-**Check**  
+**Check**
+
 The two fixing holes line up.
 
 #### 02. Fasten the lower column
 
 ![Fasten the lower column](docs/images/assembly/02-base-bolts.png)
 
-**Parts**  
+**Parts**
+
 2 × M4 × 20 screws and 2 × M4 nuts.
 
 Insert both screws from the front. Hold the nuts through the rear access holes and tighten the screws alternately.
 
-**Check**  
+**Check**
+
 The column foot stays seated when gently nudged. Secure ballast in the two pockets.
 
 #### 03. Place the upper column
 
 ![Place the upper column](docs/images/assembly/03-stack-column.png)
 
-**Parts**  
+**Parts**
+
 Upper column (plate 1).
 
 Hold the upper section above the lower one with both flat slotted faces toward you. Set the upper section on the seam and keep supporting it.
 
-**Check**  
+**Check**
+
 The front faces and the two rear ribs line up.
 
 #### 04. Fit the two splice plates
 
 ![Fit the two splice plates](docs/images/assembly/04-rear-splices.png)
 
-**Parts**  
+**Parts**
+
 2 splice plates (plate 1), 8 × M4 × 20 screws and 8 × M4 nuts.
 
 Hold both plates across the rear seam, with two holes above and two below. Feed each screw from the front and start its rear nut. Tighten alternately across the seam.
 
-**Check**  
+**Check**
+
 The seam is closed. A straightedge sits flat across the front.
 
 ### Stage and fixed guides
@@ -175,19 +183,22 @@ The seam is closed. A straightedge sits flat across the front.
 
 ![Bolt on the stage](docs/images/assembly/05-stage.png)
 
-**Parts**  
+**Parts**
+
 Stage (plate 3), 4 × M4 × 20 screws and 4 × M4 nuts.
 
 Hold the stage against the four fixed holes. Put the flat slide surface up and the wide part of the opening underneath. Start all four screws from the front, then tighten in opposite corners.
 
-**Check**  
+**Check**
+
 The stage lies flat and the top opening is the smaller Ø19 mm end.
 
 #### 06. Mount the upper focus guide
 
 ![Mount the upper focus guide](docs/images/assembly/06-upper-guide.png)
 
-**Parts**  
+**Parts**
+
 Upper focus arm (plate 4), rear knob (plate 3), 1 × M4 × 20, thin washer and M4 nut.
 
 Put the round guide below the stage with the wheel extension on your right. Feed the screw through the front, then fit its washer and knob at the rear. Set the bolt center near 234 mm above the base and leave the knob lightly snug.
@@ -196,7 +207,8 @@ Put the round guide below the stage with the wheel extension on your right. Feed
 
 ![Mount the lower bridge guide](docs/images/assembly/07-lower-guide.png)
 
-**Parts**  
+**Parts**
+
 Lower optical guide (plate 4), rear knob (plate 3), 1 × M4 × 20, thin washer and M4 nut.
 
 Put the rectangular guide opening on your left. Fit it to the lower column slot in the same screw, washer and rear-knob order. Start with the bolt center near 192 mm and leave the knob lightly snug.
@@ -207,31 +219,36 @@ Put the rectangular guide opening on your left. Fit it to the lower column slot 
 
 ![Attach the bridge to the RMS holder](docs/images/assembly/08-bridge.png)
 
-**Parts**  
+**Parts**
+
 RMS holder and long bridge (plate 4), 2 × M4 × 16 screws.
 
 Set the threaded opening upward. Put the bridge against the left side of the RMS holder with its long slot hanging down. Insert both short bolts from above.
 
-**Check**  
+**Check**
+
 The mounting slot reaches down toward the camera end.
 
 #### 09. Lower the carriage into both guides
 
 ![Lower the carriage into both guides](docs/images/assembly/09-slide-carriage.png)
 
-**Parts**  
+**Parts**
+
 The holder and bridge assembled in step 8.
 
 Feed the bridge into the rectangular lower guide. At the same time seat the round holder in the upper guide, matching its locating tab to the notch. Move it by hand to align the guides, then tighten their rear knobs.
 
-**Check**  
+**Check**
+
 The empty carriage slides without binding.
 
 #### 10. Lock the M5 screw to the carriage
 
 ![Lock the M5 screw to the carriage](docs/images/assembly/10-lead-screw.png)
 
-**Parts**  
+**Parts**
+
 Countersunk M5 × 50 screw and 1 × M5 nut.
 
 Insert the screw through the right-hand ear from above. Start the nut below the ear and tighten it so the screw stays attached to the carriage.
@@ -240,7 +257,8 @@ Insert the screw through the right-hand ear from above. Start the nut below the 
 
 ![Press the second M5 nut into the focus wheel](docs/images/assembly/11-wheel-nut.png)
 
-**Parts**  
+**Parts**
+
 Focus wheel (plate 4) and the remaining M5 nut.
 
 Orient the hex pocket upward. Press the nut in flat until it sits in the pocket and turns with the wheel.
@@ -249,24 +267,28 @@ Orient the hex pocket upward. Press the nut in flat until it sits in the pocket 
 
 ![Capture the focus wheel beneath the upper guide](docs/images/assembly/12-wheel-cage.png)
 
-**Parts**  
+**Parts**
+
 Wheel and nut, printed wheel cage (plate 4), and 2 × M4 × 12 screws.
 
 Hold the wheel in the cage with the nut upward. Fasten the cage under the upper guide, then turn the wheel by hand to engage the M5 screw.
 
-**Check**  
+**Check**
+
 A quarter turn moves the carriage by about 0.2 mm with the standard M5 screw.
 
 #### 13. Thread in the objective
 
 ![Thread in the objective](docs/images/assembly/13-objective.png)
 
-**Parts**  
+**Parts**
+
 20× finite-tube objective.
 
 Lower the carriage. Insert the objective into the RMS holder from above and start it by hand. Stop if the threads bind.
 
-**Check**  
+**Check**
+
 The front lens points up toward the stage.
 
 ### Removable camera
@@ -275,7 +297,8 @@ The front lens points up toward the stage.
 
 ![Fix the camera stop ring to the bridge](docs/images/assembly/14-camera-ring.png)
 
-**Parts**  
+**Parts**
+
 Camera stop ring (plate 4), 2 × M4 × 20 screws and 2 × M4 nuts.
 
 Fit the side bracket against the bridge near the lower end of its slot. Insert the two screws, fit the nuts, then snug them enough to hold the ring. These screws set the camera spacing later.
@@ -284,19 +307,22 @@ Fit the side bracket against the bridge near the lower end of its slot. Insert t
 
 ![Fasten the fork tracks below the ring](docs/images/assembly/15-fork-tracks.png)
 
-**Parts**  
+**Parts**
+
 Fork guides (plate 3) and 2 × M4 × 20 screws.
 
 Hold the guide piece against the underside of the ring. Face the open ends of both tracks toward you. Insert the two screws through the ring into the guides.
 
-**Check**  
+**Check**
+
 The empty fork slides in from the front.
 
 #### 16. Fit the two soft springs
 
 ![Fit the two soft springs](docs/images/assembly/16-springs.png)
 
-**Parts**  
+**Parts**
+
 Camera fork (plate 3) and the matching 2.2 mm TPU pair (plate 7).
 
 Press one TPU spring into each of the two holes in the fork. The flexible pad faces up. Try this pair first and keep the two taller pairs for fit adjustment.
@@ -305,7 +331,8 @@ Press one TPU spring into each of the two holes in the fork. The flexible pad fa
 
 ![Lift the camera up to its stop](docs/images/assembly/17-camera.png)
 
-**Parts**  
+**Parts**
+
 AmScope MD500, with the USB cable unplugged.
 
 Hold the sensor end upward. Push the narrow nose into the ring from below until the wider shoulder touches the underside. Keep holding the camera for the next step.
@@ -314,12 +341,14 @@ Hold the sensor end upward. Push the narrow nose into the ring from below until 
 
 ![Slide in the fork until it clicks](docs/images/assembly/18-latch-fork.png)
 
-**Parts**  
+**Parts**
+
 Camera fork with the TPU springs installed.
 
 While holding the camera up against its stop, push the fork in from the front. Release your hand slowly after the tab clicks. Plug in USB with enough slack to follow the carriage.
 
-**Check**  
+**Check**
+
 The shoulder stays against the stop. Use the thinnest spring pair that holds it there.
 
 To remove the camera, unplug USB, support the body, press the fork tab inward and pull the fork forward. Leave the two calibration screws on the bridge tight.
@@ -330,7 +359,8 @@ To remove the camera, unplug USB, support the body, press the fork tab inward an
 
 ![Slide the narrow shield into the wide shield](docs/images/assembly/19-nested-tubes.png)
 
-**Parts**  
+**Parts**
+
 Two light shields (plate 5).
 
 Feed the narrow tube into the open end of the wide tube. Keep the wide tube’s small collar at the top and the narrow tube’s wider foot at the bottom.
@@ -339,12 +369,14 @@ Feed the narrow tube into the open end of the wide tube. Keep the wide tube’s 
 
 ![Seat the shields on the optical carriage](docs/images/assembly/20-seat-tubes.png)
 
-**Parts**  
+**Parts**
+
 The two nested light shields.
 
 Rest the foot around the camera nose and slide the wide tube up onto the neck under the RMS holder. Use a removable thin shim if the collar slips.
 
-**Check**  
+**Check**
+
 The upper and lower shields overlap at the chosen camera spacing.
 
 ### Condenser lenses and aperture
@@ -353,7 +385,8 @@ The upper and lower shields overlap at the chosen camera spacing.
 
 ![Mount the aperture support](docs/images/assembly/21-aperture-support.png)
 
-**Parts**  
+**Parts**
+
 Aperture support and rear knob (plate 6), 1 × M4 × 20, thin washer and M4 nut.
 
 Place the arm in the upper column slot closest to the stage. Fit the screw from the front and washer and knob from behind. Start near 307 mm above the underside of the base.
@@ -362,19 +395,22 @@ Place the arm in the upper column slot closest to the stage. Fit the screw from 
 
 ![Fit the aperture disk](docs/images/assembly/22-aperture-disk.png)
 
-**Parts**  
+**Parts**
+
 Aperture disk (plate 6), M4 × 16 axle, thin washer and M4 nut.
 
 Place the numbered side of the disk up. Fit the axle through its center and tighten the nut until the disk sits flat but still turns.
 
-**Check**  
+**Check**
+
 Each click lines up one hole and its engraved diameter with the front tab.
 
 #### 23. Mount the guide for the lower condenser
 
 ![Mount the guide for the lower condenser](docs/images/assembly/23-lower-condenser-guide.png)
 
-**Parts**  
+**Parts**
+
 Lower condenser guide (plate 6), rear knob (plate 3), M4 × 20, thin washer and M4 nut.
 
 Fasten the guide to the rail just above the aperture. Leave space so the disk and guide can move independently. Start with the lower condenser assembly near the 330 mm position shown in the viewer.
@@ -383,7 +419,8 @@ Fasten the guide to the rail just above the aperture. Leave space so the disk an
 
 ![Install the lower condenser height screw](docs/images/assembly/24-height-screw.png)
 
-**Parts**  
+**Parts**
+
 M4 nut, M4 × 20 socket-head screw and side knob (plate 6).
 
 Press the nut into the top of the hex pocket. Thread the screw upward into it from below, then press the side knob onto the screw head.
@@ -392,19 +429,22 @@ Press the nut into the top of the hex pocket. Thread the screw upward into it fr
 
 ![Slide the lower condenser holder into the guide](docs/images/assembly/25-lower-condenser-holder.png)
 
-**Parts**  
+**Parts**
+
 Lower condenser holder, labeled `Porta-lente 1 Ø25` (plate 6).
 
 Feed the rectangular tongue in from above. Lower the holder until it rests on the M4 screw tip.
 
-**Check**  
+**Check**
+
 Turning the side knob now raises or lowers this holder.
 
 #### 26. Place the lower lens in its recess
 
 ![Place the lower lens in its recess](docs/images/assembly/26-lower-lens.png)
 
-**Parts**  
+**Parts**
+
 One Ø25 mm convex lens.
 
 Hold the lens by its edge and set it flat in the lower holder. Use a thin soft rim shim if the lens rattles.
@@ -413,7 +453,8 @@ Hold the lens by its edge and set it flat in the lower holder. Use a thin soft r
 
 ![Fit the lower lens retaining ring](docs/images/assembly/27-lower-lens-retainer.png)
 
-**Parts**  
+**Parts**
+
 One retaining ring (plate 5), 2 × M4 × 12 screws and 2 × M4 nuts.
 
 Place the ring over the lens. Start both screws, then tighten alternately until the glass stays seated under light pressure.
@@ -422,7 +463,8 @@ Place the ring over the lens. Start both screws, then tighten alternately until 
 
 ![Mount the upper condenser holder](docs/images/assembly/28-upper-lens-arm.png)
 
-**Parts**  
+**Parts**
+
 Upper holder, labeled `Porta-lente 2 Ø25` (plate 5), rear knob (plate 3) and one M4 rail fitting set.
 
 Place this arm above the lower condenser and below the LED. Fit the M4 × 20 from the front, then washer and knob from behind. Leave room for both rear knobs.
@@ -431,7 +473,8 @@ Place this arm above the lower condenser and below the LED. Fit the M4 × 20 fro
 
 ![Place the upper lens in its recess](docs/images/assembly/29-upper-lens.png)
 
-**Parts**  
+**Parts**
+
 Second Ø25 mm convex lens, if using both condensers.
 
 Hold the glass by its edge and lower it into the upper holder. Use the same light-pressure fit as the lower lens.
@@ -440,7 +483,8 @@ Hold the glass by its edge and lower it into the upper holder. Use the same ligh
 
 ![Fit the upper lens retaining ring](docs/images/assembly/30-upper-lens-retainer.png)
 
-**Parts**  
+**Parts**
+
 Remaining retaining ring (plate 5), 2 × M4 × 12 screws and 2 × M4 nuts.
 
 Put the ring over the lens. Start both screws by hand and tighten them alternately with light pressure.
@@ -451,7 +495,8 @@ Put the ring over the lens. Start both screws by hand and tighten them alternate
 
 ![Mount the LED support](docs/images/assembly/31-led-arm.png)
 
-**Parts**  
+**Parts**
+
 LED arm (plate 5), rear knob (plate 3), M4 × 20, thin washer and M4 nut.
 
 Put the arm above both condensers. Insert the screw from the front, then fit the washer and rear knob. Sight through the stage opening to align the LED arm with the lenses.
@@ -460,7 +505,8 @@ Put the arm above both condensers. Insert the screw from the front, then fit the
 
 ![Set the LED tray on its support](docs/images/assembly/32-led-tray.png)
 
-**Parts**  
+**Parts**
+
 Recessed LED tray (plate 5).
 
 Place the tray over the support opening with the two cable channels facing the accessible side. Line up the two retaining screw holes.
@@ -469,7 +515,8 @@ Place the tray over the support opening with the two cable channels facing the a
 
 ![Seat the star LED with its emitter down](docs/images/assembly/33-star-led.png)
 
-**Parts**  
+**Parts**
+
 Star LED board and its contacts, if using the built-in light.
 
 Set the star-shaped board in the tray with the emitter pointing at the specimen. Match the board pads to the two contact paths and use the polarity marks on your LED.
@@ -478,12 +525,14 @@ Set the star-shaped board in the tray with the emitter pointing at the specimen.
 
 ![Secure the LED retainer](docs/images/assembly/34-led-retainer.png)
 
-**Parts**  
+**Parts**
+
 Printed retainer (plate 5), 2 × M4 × 20 screws and 2 × M4 nuts.
 
 Put the retainer over the board with its tabs on the edges. Insert the screws from above, hold the nuts below, and tighten evenly.
 
-**Check**  
+**Check**
+
 The emitter is visible through the bottom opening with the power off.
 
 An external lamp is enough for the first focus test. For a powered cartridge, use wiring, a compatible driver and cooling appropriate to the actual LED.
