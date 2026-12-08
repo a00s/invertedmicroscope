@@ -114,7 +114,7 @@ Lay out the parts on a clean table with the [fastener list](#fasteners-materials
 | Upper focus arm | `Braço fixo e guia do foco` | Fixed arm with the round RMS-holder guide and a side extension for the M5 wheel |
 | Lower optical guide | `Guia inferior fixa do carro óptico` | Guide with a rectangular opening for the bridge |
 | Moving bridge | `Ponte móvel entre objetiva e câmera` | Long narrow piece with the slot used to set camera height |
-| Camera stop ring | `Anel da MD500 com batente axial` | Ring that locates the shoulder of the MD500 |
+| Camera stop ring | `Anel da MD500 com batente axial` | Ring with a Ø23.65 mm entry bore and a shoulder stop for the MD500 |
 | Camera fork and guides | `Forquilha inferior com trava de dedo` and `Guias inferiores da forquilha da MD500` | Fork has a release tab, and the guide piece has two tracks for the fork |
 | Lower and upper condenser holders | `Porta-lente 1 Ø25` and `Porta-lente 2 Ø25` | Holder 1 fits the height-adjustment guide. Holder 2 bolts directly to the rail. |
 | Aperture disk | `Disco do diafragma · seis aberturas` | Round disk with six different hole sizes and engraved numbers |
