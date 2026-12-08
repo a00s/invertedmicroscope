@@ -66,6 +66,8 @@ The project is configured for a **0.4 mm nozzle**. Start with **plate 4** if you
 
 ## Assembly and first image
 
+Follow the [illustrated assembly guide](ASSEMBLY.md) for numbered parts, exploded views and insertion directions.
+
 1. Bolt the two column sections together, fasten them to the base and fit the stage. Its **Ø19 mm** opening widens to **Ø30 mm** underneath for objective clearance.
 2. Install the two carriage guides, bridge and M5 focus screw. Check that the carriage moves freely before fitting the objective and camera.
 3. Slide the camera mount along the bridge to set the initial objective-to-camera spacing, then tighten the two calibration screws. The **160 mm** marking refers to mechanical tube length. Use the actual camera image to establish the sensor position.
