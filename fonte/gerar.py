@@ -20,6 +20,13 @@ RAIL_FACE = 62
 CAMERA_D = 23.65
 LENS_D = 25.45
 RMS_PITCH = 25.4 / 36
+CAMERA_Z = 194
+CAMERA_EXTRA_DROP = 32
+FOCUS_SCREW_Y = 37
+FOCUS_MOUNT_Z = (234, 258)
+LED_ARM_HEIGHT = 10.5
+LED_ARM_Z = 415 - LED_ARM_HEIGHT
+LED_RAIL_Z = LED_ARM_Z + LED_ARM_HEIGHT/2
 
 def box(x0, x1, y0, y1, z0, z1):
     return m.Manifold.cube((x1-x0, y1-y0, z1-z0)).translate((x0,y0,z0))
@@ -134,13 +141,16 @@ stage = cut(stage,stage_opening,cyl(30,-1,.01,n=128),cyl(19,7.99,9,n=128),
 add('Platina XY manual',stage,3,(75,61),blue,shift=(0,0,282))
 
 # O furo guia a MD500 sem aperto. O ombro encosta na face inferior, em z=0.
-camera = combine([cyl(37,0,10),box(-34.10,-13,6,13,0,10),box(-50,-34,6,12,0,17),
+camera_tab = combine([box(-34.10,-13,6,13,0,10),box(-50,-34,6,12,0,17),
+                      # Os ressaltos mantêm o anel alinhado no rasgo de 4,8 mm.
+                      *[yhole(4,4.2,6.2,-42,z) for z in (4,13)]])
+camera = combine([cyl(37,0,10),camera_tab,camera_tab.mirror((1,0,0)),
                   *[box(x-5,x+5,-6,9,0,10) for x in (-21,21)]])
 camera = cut(camera,cyl(CAMERA_D,-1,11),
              m.Manifold.cylinder(.7,12.25,CAMERA_D/2,circular_segments=96),
-             *[yhole(M4,4,14,-42,z) for z in (4,13)],
+             *[yhole(M4,4,14,x,8.5) for x in (-42,42)],
              *[cyl(M4,-1,11,x,1) for x in (-21,21)])
-add('Anel da MD500 com batente axial',camera,4,(55,27),teal,'camera',(0,0,78))
+add('Anel da MD500 com batente axial',camera,4,(55,27),teal,'camera',(0,0,CAMERA_Z))
 
 # A forquilha entra pela frente e conserva uma passagem central para o USB.
 camera_frame = combine([box(-25,-15.2,-9,18,-29.2,0),box(15.2,25,-9,18,-29.2,0),
@@ -154,15 +164,15 @@ camera_frame = cut(camera_frame,box(-21.0,-14.5,-10,13.4,-27.05,-23.15),
                    box(14.5,21.0,-10,13.4,-27.05,-23.15),*guide_roofs,
                    box(-21.75,-20.65,-8.9,-5.7,-27.1,-23.1),
                    *[cyl(3.55,-12,1,x,1) for x in (-21,21)])
-add('Guias inferiores da forquilha da MD500',camera_frame,3,(49,145),teal,'camera',(0,0,78))
-camera_fork = combine([box(-20.55,20.55,-32,13,-26.8,-23.45),
+add('Guias inferiores da forquilha da MD500',camera_frame,3,(49,145),teal,'camera',(0,0,CAMERA_Z))
+camera_fork = combine([box(-20.55,20.55,-26,13,-26.8,-23.45),
                        prism([(-20.35,-5.95),(-21.35,-7.2),(-21.35,-8.3),(-20.35,-8.7)],
                              -26.8,-23.45)])
-camera_fork = cut(camera_fork,box(-7.1,7.1,-25,14,-28,-23),
+camera_fork = cut(camera_fork,box(-7.1,7.1,-22.5,14,-28,-23),
                   box(-22,-17,-22,-19,-28,-23),
                   box(-18.75,-17,-20,2,-28,-23),
                   *[cyl(4.15,-28,-23,x,0) for x in (-9.8,9.8)])
-add('Forquilha inferior com trava de dedo',camera_fork,3,(49,190),amber,'camfork',(0,0,78))
+add('Forquilha inferior com trava de dedo',camera_fork,9,(110,110),amber,'camfork',(0,0,CAMERA_Z))
 
 # As molas podem ser trocadas sem mexer na calibração. Pés de TPU encaixam no garfo.
 for i,height in enumerate((2.2,2.7,3.2)):
@@ -171,20 +181,16 @@ for i,height in enumerate((2.2,2.7,3.2)):
     label = str(height).replace('.',',')
     for j,x in enumerate((-9.8,9.8)):
         add(f'Mola TPU {label} mm · {j+1}',spring,7,(55+i*50,70+j*38),'#76a8bb','camfork',
-            (x,0,54.55),turn=(0,90,0),visibility='somente-mesa')
+            (x,0,CAMERA_Z-23.45),turn=(0,90,0),visibility='somente-mesa')
 
-# Uma guia inferior mantém o carro comprido alinhado enquanto o fuso o desloca.
-lower_guide = combine([arm(52,37,10),box(-55,-29,-9,12,0,10),
-                       box(-36,-20,6,17,0,10)])
-lower_guide = cut(lower_guide,box(-50.45,-33.55,-4.45,6.45,-1,11))
-add('Guia inferior fixa do carro óptico',lower_guide,4,(52,94),teal,'guide',(0,0,187))
-
-# A MD500 calibra sua altura no rasgo da ponte; depois as duas porcas a travam.
-bridge = box(-50,-34,-4,6,67,239.5)
-camera_slot = combine([box(-44.4,-39.6,-5,7,74,144),
-                       yhole(4.8,-5,7,-42,74),yhole(4.8,-5,7,-42,144)])
+# A altura da câmera é calibrada uma vez e travada pelos dois M4.
+bridge = box(-50,-34,-4,6,181-CAMERA_EXTRA_DROP,239.5)
+slot_bottom = 190-CAMERA_EXTRA_DROP
+camera_slot = combine([box(-44.4,-39.6,-5,7,slot_bottom,212),
+                       yhole(4.8,-5,7,-42,slot_bottom),yhole(4.8,-5,7,-42,212)])
 bridge = cut(bridge,camera_slot,*[cyl(3.55,225,241,x,1) for x in (-46,-38)])
-add('Ponte móvel entre objetiva e câmera',bridge,4,(201,108),teal,'obj',turn=(90,0,0))
+add('Ponte longa esquerda da MD500',bridge,10,(35,110),teal,'obj',turn=(90,0,0))
+add('Ponte longa direita da MD500',bridge.mirror((1,0,0)),10,(65,110),teal,'obj',turn=(90,0,0))
 
 def fingerwheel(diameter, height, scallops=10):
     return cut(cyl(diameter,0,height),
@@ -197,44 +203,65 @@ def fingerwheel(diameter, height, scallops=10):
 thumb = combine([cyl(11,0,17),fingerwheel(30,8).translate((0,0,15))])
 thumb = cut(thumb,cyl(5,-1,24),cyl(8.35,-1,3.55,n=6))
 for name,group,height,bed in (
-    ('guia inferior','guide',192,(157,31)),('objetiva','objbase',233.5,(195,31)),
     ('lente inferior','lowerbase',334.5,(157,69)),('lente superior','lente2',366.5,(195,69)),
-    ('LED','led',410.5,(152,187))
+    ('LED','led',LED_RAIL_Z,(152,187))
 ):
     add(f'Manípulo traseiro {name}',thumb.rotate((-90,0,0)),3,bed,amber,group,
         (0,73,height),turn=(-90,0,0),visibility='segunda' if group=='lente2' else '')
 
-# O parafuso solidário ao carro desliza. Só a roda com a porca gira.
-focusarm = combine([arm(43,30.5,11),box(14,44,-8,8,0,4),
-                    box(31,43,-29,29,0,4)])
-focusarm = cut(focusarm,cyl(30.5,-1,12),box(-2.7,2.7,-17.8,-14,-1,12),
-               box(12,25,-8.1,8.1,8.2,12),box(-25,-12,-8.1,8.1,8.2,12),
-               cyl(M5,-1,9,36,0),*[cyl(M4,-1,9,36,y) for y in (-24,24)])
-add('Braço fixo e guia do foco',focusarm,4,(150,54),teal,'objbase',(0,0,228))
+# Dois M4 usam o rasgo central da torre. A roda fica presa axialmente.
+rail_profile = [(-19,49),(19,49),(16.1,57),(-16.1,57)]
+focusarm = combine([box(-23,23,56.99,62,204,273),
+                    prism(rail_profile,225,272.99),
+                    *[box(-8,8,31,58,z0,z1) for z0,z1 in ((205,209.7),(219.3,222))]])
+focusarm = cut(focusarm,cyl(M5,204,225,0,FOCUS_SCREW_Y),
+               *[yhole(M4,48,63,0,z) for z in FOCUS_MOUNT_Z],
+               *[yhole(8.35,48,57.5,0,z,n=6) for z in FOCUS_MOUNT_Z],
+               *[yhole(8,58.8,63,x,z) for x in (-15,15) for z in (209,217,229,237)])
+# O curso fica no plano XY da impressão e as linhas nos flancos seguem a guia.
+add('Guia da torre com berço fixo M5',focusarm,8,(48,54),teal,'objbase',turn=(-90,0,0))
 
-adapter = combine([cyl(30,-22,0),box(-2.35,2.35,-17.25,-14.5,-22,-5),
-                   ring(28,22,-27,-21.95),box(11.5,43,-7.5,7.5,-5,0),
-                   box(-50,-11.5,-7.5,7.5,-5,0)])
-adapter = cut(adapter,thread(9.92,10.44,RMS_PITCH,-5.7,1),
-              cyl(17.8,-28,-5.35),cyl(21.3,-.4,1),
-              cyl(M5,-6,1,36,0),*[cyl(M4,-6,1,x,1) for x in (-46,-38)],
-              m.Manifold.cylinder(3.35,2.70,5.25,circular_segments=72).translate((36,0,-3.3)))
-add('Carro RMS com fixação para ponte móvel',adapter,4,(58,171),teal,'obj',(0,0,244.5),turn=(180,0,0))
+# A sapata envolve os dois flancos da guia e desliza verticalmente.
+guide_clearance = [(-19.45,48.65),(19.45,48.65),(15.70,59),(-15.70,59)]
+shoe = cut(box(-23,23,44,56.8,-16,16),prism(guide_clearance,-17,17))
+# O porta-objetiva imprime com o eixo RMS em Z. A sapata imprime deitada,
+# com as linhas de camada paralelas ao curso. Duas superfícies planas unem
+# as peças, apertadas por dois M4 fora do eixo óptico e do fuso de foco.
+rms_joint_x = (-8,8)
+rms_joint_y = 25
+focus_rib = prism([(11,-9),(16,-4),(11,-4)],-2.5,2.5).rotate((90,0,90))
+objective_mount = combine([cyl(30,-22,0),ring(28,22,-27,-21.95),
+                           box(-50,-11.5,-7.5,7.5,-5,0),box(11.5,50,-7.5,7.5,-5,0),
+                           box(-13,13,8,20,-5,0),box(-13,13,19.5,30,-2.5,0),focus_rib])
+objective_mount = cut(objective_mount,thread(10.03,10.65,RMS_PITCH,-5.7,-1.05),
+                      cyl(20.65,-1.55,1),
+                      m.Manifold.cylinder(.5,10.31,10.72,circular_segments=96).translate((0,0,-.45)),
+                      cyl(17.8,-28,-5.35),
+                      *[cyl(M4,-6,1,x,1) for x in (-46,-38,38,46)],
+                      *[cyl(M4,-6,1,x,rms_joint_y) for x in rms_joint_x])
+add('Porta-objetiva RMS com eixo vertical',objective_mount,8,(108,119),teal,'obj',
+    (0,0,244.5),turn=(180,0,0))
 
-cage = combine([box(30,42,-29,29,0,4.25),
-                *[box(30,42,y-5,y+5,3.9,13.55) for y in (-24,24)]])
-cage = cut(cage,cyl(M5,-1,5,36,0),
-           *[cyl(3.5,4.7,14,36,y) for y in (-24,24)])
-add('Berço da roda de foco',cage,4,(115,133),teal,'objbase',(0,0,214.45))
+# As duas metades da junta somam 5 mm. A face inferior segue reta.
+shoe_arm = prism([(20,-5),(45,-5),(45,0),(32.5,0),(30,-2.5),(20,-2.5)],
+                 -13,13).rotate((90,0,90))
+focus_carriage = cut(combine([shoe,shoe_arm]),
+                     cyl(M5,-11,1,0,FOCUS_SCREW_Y),
+                     m.Manifold.cylinder(3.35,2.70,5.25,circular_segments=72).translate((0,FOCUS_SCREW_Y,-3.3)),
+                     *[cyl(M4,-11,1,x,rms_joint_y) for x in rms_joint_x],
+                     box(-5,5,45,49,-17,17))
+add('Sapata do foco com braço M5',focus_carriage,8,(54,169),teal,'obj',
+    (0,0,244.5),turn=(90,0,0))
 
 focuswheel = cut(fingerwheel(36,9),cyl(M5,-1,10),cyl(9.65,4.7,10,n=6))
-add('Roda lateral de foco M5',focuswheel,4,(160,131),amber,'wheel',(36,0,218.84))
+add('Roda de foco M5 · peça de reposição',focuswheel,4,(148,28),amber,'wheel',(0,FOCUS_SCREW_Y,210))
 
-# Tubo abaixo da objetiva e tubo de baixo formam um caminho escuro sobreposto.
-outer = combine([ring(34,30.2,0,107),ring(34,28.28,106.8,112)])
-inner = combine([ring(29.3,26.8,0,106),ring(36,23.7,0,2)])
-add('Tubo escuro superior',outer,5,(34,38),steel,'obj',(0,0,105.5),visibility='tubo')
-add('Tubo escuro inferior',inner,5,(80,38),steel,'camera',(0,0,88),visibility='tubo')
+# O colar superior conserva o assento no pescoço RMS.
+# A saia inferior mais longa mantém a sobreposição na faixa baixa da câmera.
+outer = combine([ring(34,30.2,-17,8.25),ring(34,28.28,8.05,13.25)])
+inner = combine([ring(29.3,26.8,0,28),ring(29.3,23.7,0,2)])
+add('Tubo escuro superior longo',outer,10,(115,110),steel,'obj',(0,0,204.25),visibility='tubo')
+add('Tubo escuro inferior longo',inner,10,(170,110),steel,'camera',(0,0,CAMERA_Z+10),visibility='tubo')
 
 lensarm = cut(arm(47,22,9),cyl(LENS_D,2,10),
               *[cyl(M4,-1,11,x,0) for x in (-17.5,17.5)],
@@ -269,7 +296,15 @@ add('Anel de retenção lente 1',lenscap,5,(134,136),amber,'lente1',(0,0,339))
 add('Porta-lente 2 Ø25',lensarm,5,(189,56),amber,'lente2',(0,0,362),visibility='segunda')
 add('Anel de retenção lente 2',lenscap,5,(189,136),amber,'lente2',(0,0,371),visibility='segunda')
 
-ledarm = cut(arm(47,25,9),*[cyl(M4,-1,10,x,0) for x in (-19,19)])
+# O cartucho existente permanece em z=415. O assento deixa 0,83 mm
+# entre o ponto mais alto da lente medida e a ponta modelada do LED.
+led_lens_seat = 2
+measured_lens_depth = 6.29
+ledarm = cut(combine([arm(47,22,LED_ARM_HEIGHT),
+                      *[cyl(11.2,0,LED_ARM_HEIGHT,x,0) for x in (-19,19)]]),
+             cyl(LENS_D,led_lens_seat,LED_ARM_HEIGHT+1),
+             *[cyl(M4,-1,LED_ARM_HEIGHT+1,x,0) for x in (-19,19)],
+             *[cyl(8.35,-1,2.4,x,0,n=6) for x in (-19,19)])
 cassette = combine([ring(32,14,0,4.9),box(-24.6,24.6,-6.5,6.5,0,4.9)])
 cassette = cut(cassette,cyl(14,-1,6),cyl(20.25,1.3,6),
                *[cyl(M4,-1,6,x,0) for x in (-19,19)],
@@ -278,7 +313,7 @@ cassette = cut(cassette,cyl(14,-1,6),cyl(20.25,1.3,6),
 lid = combine([ring(32,16,0,3),box(-24.6,24.6,-5,5,0,3),
                *[box(-2.5,2.5,y-1.1,y+1.1,-1.7,.1) for y in (-8.5,8.5)]])
 lid = cut(lid,cyl(16,-.05,4),*[cyl(M4,-1,4,x,0) for x in (-19,19)])
-add('Braço regulável do LED',ledarm,5,(51,109),amber,'led',(0,0,406))
+add('Braço inferior do LED com porta-lente Ø25',ledarm,5,(51,109),amber,'led',(0,0,LED_ARM_Z))
 add('Cartucho do LED com canais de contato',cassette,5,(49,174),amber,'ledseat',(0,0,415))
 add('Presilha do LED com dois parafusos',lid,5,(149,190),blue,'ledcap',(0,0,419.9),turn=(180,0,0))
 
@@ -318,7 +353,8 @@ add('Manípulo traseiro do diafragma',dia_thumb.rotate((-90,0,0)),6,(53,150),amb
     (0,73,311),turn=(-90,0,0))
 
 PLATES = ['Colunas e emenda','Base com lastro','Platina XY e manípulos',
-          'Câmera e foco RMS','Porta-lentes, tubos e LED','Diafragma e ajuste da lente inferior','Molas da câmera · usar TPU']
+          'Anel da câmera e roda de reposição','Porta-lentes e LED','Diafragma e ajuste da lente inferior','Molas da câmera · usar TPU',
+          'Foco manual','Forquilha curta da MD500','Curso ampliado da MD500']
 CORE = 'http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
 PROD = 'http://schemas.microsoft.com/3dmanufacturing/production/2015/06'
 BAMBU = 'http://schemas.bambulab.com/package/2021'
@@ -427,8 +463,13 @@ def write_3mf(assembly,settings):
             node = ET.SubElement(config,'object',id=str(parent))
             meta(node,'name',part.name)
             meta(node,'extruder',2 if part.plate == 7 else 1)
-            if part.plate == 4:
+            if part.plate in (4,8,9,10):
                 meta(node,'layer_height','0.12')
+            if part.solid is focus_carriage:
+                meta(node,'enable_support','1')
+                meta(node,'support_on_build_plate_only','1')
+                meta(node,'brim_type','outer_only')
+                meta(node,'brim_width','4')
             if part.name.startswith(('Coluna','Tubo escuro')):
                 meta(node,'brim_type','outer_only')
                 meta(node,'brim_width','1.5' if part.name.startswith('Coluna') else '3')
@@ -483,8 +524,8 @@ def hardware():
         show(shape.rotate(orientation),f'Porca M{d}',group,position)
 
     for label,group,z in (
-        ('guia inferior','guide',192),('objetiva','objbase',233.5),
-        ('lente inferior','lowerbase',334.5),('lente superior','lente2',366.5),('LED','led',410.5),('diafragma','dia',311)
+
+        ('lente inferior','lowerbase',334.5),('lente superior','lente2',366.5),('LED','led',LED_RAIL_Z),('diafragma','dia',311)
     ):
         screw(4,20,group,(0,57,z),f'M4 × 20 do trilho · {label}',(90,0,0))
         nut(4,7,3.2,group,(0,73,z),(-90,0,0))
@@ -498,13 +539,14 @@ def hardware():
     nut(4,7,3.2,'lowerbase',(39,57,322.7))
     screw(4,16,'dia',(24,0,318.05),'M4 × 16 · eixo do diafragma')
     nut(4,7,3.2,'dia',(24,0,307),(180,0,0))
-    for z in (82,91):
-        screw(4,20,'camera',(-42,12,z),'M4 × 20 · calibração da MD500',(-90,0,0))
-        nut(4,7,3.2,'camera',(-42,-4,z),(90,0,0))
-    for x in (-46,-38):
+    for x in (-42,42):
+        z = CAMERA_Z+8.5
+        screw(4,20,'camera',(x,12,z),'M4 × 20 · calibração da MD500',(-90,0,0))
+        nut(4,7,3.2,'camera',(x,-4,z),(90,0,0))
+    for x in (-46,-38,38,46):
         screw(4,16,'obj',(x,1,244.5),'M4 × 16 · união da ponte ao carro')
     for x in (-21,21):
-        screw(4,20,'camera',(x,1,88),'M4 × 20 · fixação das guias inferiores')
+        screw(4,20,'camera',(x,1,CAMERA_Z+10),'M4 × 20 · fixação das guias inferiores')
     for group,z in (('lente1',341.6),('lente2',373.6)):
         for x in (-17.5,17.5):
             screw(4,12,group,(x,0,z),'M4 × 12 · anel de retenção da lente')
@@ -512,13 +554,17 @@ def hardware():
 
     for x in (-19,19):
         screw(4,20,'ledscrews',(x,0,422.9),'M4 × 20 · presilha do LED')
-        nut(4,7,3.2,'led',(x,0,406),(180,0,0))
-    for y in (-24,24):
-        screw(4,12,'objbase',(36,y,232),'M4 × 12 · berço da roda de foco')
+        nut(4,7,3.2,'led',(x,0,LED_ARM_Z+2.4),(180,0,0))
+    for z in FOCUS_MOUNT_Z:
+        screw(4,20,'objbase',(0,72,z),'M4 × 20 · guia de foco na torre',(-90,0,0))
+        nut(4,7,3.2,'objbase',(0,57.5,z),(90,0,0))
     lead = combine([cyl(4.95,-50,-2.5),m.Manifold.cylinder(2.8,2.4,4.7,circular_segments=72).translate((0,0,-2.8))])
-    show(lead,'M5 × 50 escareado · fuso de ajuste fino','obj',(36,0,244.5))
-    nut(5,8,3.9,'obj',(36,0,239.5),(180,0,0))
-    nut(5,8,3.9,'wheel',(36,0,223.54))
+    show(lead,'M5 × 50 escareado · fuso de ajuste fino','obj',(0,FOCUS_SCREW_Y,244.5))
+    nut(5,8,3.9,'obj',(0,FOCUS_SCREW_Y,239.5),(180,0,0))
+    nut(5,8,3.9,'wheel',(0,FOCUS_SCREW_Y,214.7))
+    for x in rms_joint_x:
+        screw(4,16,'obj',(x,rms_joint_y,244.5),'M4 × 16 · união do porta-objetiva à sapata')
+        nut(4,7,3.2,'obj',(x,rms_joint_y,239.5),(180,0,0))
     return items
 
 
@@ -531,7 +577,7 @@ def write_view(assembly,bundle):
     compressed_pad = cut(box(-3.1,3.1,-4.05,4.05,0,1.7),
                          box(-3.5,3.5,-3.18,3.18,.43,1.16))
     data += [representation(compressed_pad,
-                            'Mola TPU · compressão ilustrada','camfork',(x,0,54.55),'#76a8bb')
+                            'Mola TPU · compressão ilustrada','camfork',(x,0,CAMERA_Z-23.45),'#76a8bb')
              for x in (-9.8,9.8)]
     star = cut(cyl(19.68,0,1.7),
                *[cyl(4.5,-1,2.7,10.45*math.cos(math.radians(angle)),
@@ -539,12 +585,14 @@ def write_view(assembly,bundle):
                  for angle in range(30,360,60)])
     data += [
         representation(combine([cyl(26.97,-21.75,0),cyl(23.14,-.1,13)]),
-                       'AmScope MD500','camunit',(0,0,78),'#222b32'),
-        representation(combine([cyl(24,0,22),cyl(23,21.9,37),cyl(17,36.9,44)]),
-                       'Objetiva 20× estimada','obj',(0,0,244.5),'#d0bea6'),
+                       'AmScope MD500','camunit',(0,0,CAMERA_Z),'#222b32'),
+        representation(combine([cyl(19.52,-4.5,.1),cyl(24.13,0,22),cyl(23,21.9,37),cyl(17,36.9,44.5)]),
+                       'Objetiva 20× · envelope pelas fotos','obj',(0,0,244.5),'#d0bea6'),
         representation(box(-40.1,40.1,-13.1,13.1,0,1.25),'U-Slide','amostra',(0,0,290),'#a2e3d3'),
-        representation(cyl(24.9,0,5),'Lente inferior','lente1',(0,0,332),'#b6dad7'),
-        representation(cyl(24.9,0,5),'Lente superior','lente2',(0,0,364),'#b6dad7','segunda'),
+        representation(cyl(24.94,0,measured_lens_depth),'Lente inferior','lente1',(0,0,332),'#b6dad7'),
+        representation(cyl(24.94,0,measured_lens_depth),'Terceira lente opcional','lente2',(0,0,364),'#b6dad7','segunda'),
+        representation(cyl(24.94,0,measured_lens_depth),'Envelope da lente junto ao LED','ledlens',
+                       (0,0,LED_ARM_Z+led_lens_seat),'#b6dad7'),
         representation(combine([star,cyl(5,-2.3,.1)]),
                        'LED estrela · emissor para baixo','ledchip',(0,0,416.3),'#d0d5da'),
         representation(cyl(4,-.38,0), 'Emissor do LED','ledchip',(0,0,414),'#ffe283'),
@@ -555,7 +603,7 @@ def write_view(assembly,bundle):
         representation(combine([box(-5,5,-4,4,-21.3,-.05),
                                 box(-3,3,-32,0,-29,-20.8),
                                 cyl(6,-29,-13)]),
-                       'Envelope estimado do USB','usb',(0,0,56.25),'#a16fd1'),
+                       'Envelope estimado do USB','usb',(0,0,CAMERA_Z-21.75),'#a16fd1'),
     ]
     data.extend(hardware())
     payload = base64.b64encode(gzip.compress(json.dumps(data,separators=(',',':')).encode(),mtime=0)).decode()

@@ -2,7 +2,7 @@
 
 Abra [Microscopio_K1C.3mf](Microscopio_K1C.3mf) como **projeto** no Creality Print. Abra [Microscopio_3D.html](Microscopio_3D.html) no navegador para girar a montagem, identificar as peças e simular os ajustes. O HTML funciona offline.
 
-A base mede **172 × 176 mm**. A altura de **433 mm é da coluna montada**. As duas partes da coluna são impressas deitadas: **58 × 213 × 29 mm** e **58 × 210 × 29 mm**. Os tubos são as peças com maior altura de impressão, até **112 mm no eixo Z**. A K1C comporta **220 × 220 × 250 mm**. [Dimensões oficiais da K1C](https://www.creality.com/products/k1c-carbon-3d-printer)
+A base mede **172 × 176 mm**. A altura de **433 mm é da coluna montada**. As duas partes da coluna são impressas deitadas: **58 × 213 × 29 mm** e **58 × 210 × 29 mm**. A K1C comporta **220 × 220 × 250 mm**. [Dimensões oficiais da K1C](https://www.creality.com/products/k1c-carbon-3d-printer)
 
 No visualizador, use **Traseira** para localizar os manípulos, **Detalhe do foco** para ver o M5 × 50, **Encaixe da câmera** para simular a retirada e **LED desmontado** para ver o cartucho e os parafusos. As cabeças, hastes e porcas em cinza são ferragens que você já tem. As peças coloridas de PLA estão no 3MF.
 
@@ -14,23 +14,35 @@ Use PLA preto fosco nos tubos. Um pequeno recorte de TPU pode servir como calço
 | --- | --- |
 | 1 | Duas seções da coluna e duas chapas de emenda |
 | 2 | Base com bolsos de lastro |
-| 3 | Platina, cinco manípulos e forquilha da MD500 com suas guias |
-| 4 | Carro RMS, ponte móvel, anel com batente da MD500, duas guias e roda de foco |
-| 5 | Porta-lente superior, anéis de retenção, dois tubos telescópicos, braço do LED, cartucho e presilha |
-| 6 | Diafragma e ajuste fino da lente inferior: porta-lente, guia e manípulo lateral |
+| 3 | Platina, três manípulos da iluminação e guias da forquilha da MD500 |
+| 4 | Anel simétrico da MD500 e roda M5 de reposição |
+| 5 | Braço inferior do LED, cartucho, presilha, porta-lente intermediário opcional e anéis de retenção |
+| 6 | Diafragma e ajuste fino da lente inferior |
 | 7 | Três pares de molas flexíveis da câmera, em TPU |
+| 8 | Guia da torre, sapata e porta-objetiva RMS |
+| 9 | Forquilha curta da MD500 |
+| 10 | Duas pontes longas da MD500 e dois tubos escuros telescópicos |
 
-O perfil usa K1C com bico de 0,4 mm, 4 perímetros e 25% de preenchimento. As mesas 1 a 6 usam PLA. Carregue TPU manualmente antes de imprimir a mesa 7. A mesa 4 usa 0,12 mm para as roscas. **Comece pela mesa 4** para conferir a câmera, o encaixe da ponte entre as guias, o M5 × 50 e a rosca RMS com suas peças reais. As colunas são impressas deitadas.
+Use PLA nas mesas 1 a 6 e 8 a 10, e TPU na mesa 7. As mesas 4 e 8 a 10 usam camadas de 0,12 mm. Para trocar apenas a forquilha, imprima a **mesa 9**. A peça avança 6 mm a menos na frente e encaixa nas guias atuais. Na mesa 8, as linhas de camada dos flancos da guia e da sapata seguem o movimento do carro. O porta-objetiva está com o eixo RMS na vertical para preservar a circularidade.
+
+Para o microscópio já montado, selecione o que precisa trocar:
+
+- **Mesa 8** para a guia, sapata e porta-objetiva do foco manual. Se já tiver uma dessas peças na revisão atual, desative a cópia correspondente no fatiador.
+- **Mesa 9** para a forquilha curta da câmera. A peça reaproveita o anel, as guias e as molas.
+- **Mesa 10** para ganhar 32 mm de descida da MD500. Reaproveite o porta-objetiva RMS, o anel da câmera, as guias, a forquilha, as molas e os parafusos com porcas.
+- **Mesa 4** se precisar do anel simétrico ou de uma roda de reposição. Reaproveite a roda de 36 × 9 mm com porca M5 que já foi impressa.
 
 ## Montagem mecânica
 
 1. **Base e coluna.** Insira a seção inferior no soquete e fixe com dois M4×20 e porcas. Una as seções pelas duas chapas traseiras, com quatro M4×20 por chapa. Ponha lastro nos bolsos da base e fixe-o, para que o peso não se mova quando você operar a platina.
 2. **Platina.** Prenda-a nos quatro furos da coluna superior com M4×20 e porcas, deixando o apoio liso voltado para cima. A abertura da platina tem Ø19 mm na face de apoio e alívio cônico de Ø30 mm na entrada inferior para a objetiva. O U-Slide apoia diretamente sobre a platina e desliza à mão. Baixe a objetiva antes de posicionar a amostra e confira a folga antes de deslizar o U-Slide com a objetiva próxima do vidro.
-3. **Monte as guias e a ponte.** Prenda a guia inferior ao rasgo da coluna inferior na altura de referência (furo do manípulo a z≈192 mm). Deixe o manípulo levemente solto para centralizar a guia. Aparafuse a ponte ao carro RMS com dois M4×16 pelos furos do lado esquerdo. Passe a ponte pela guia inferior com a braçadeira da câmera ainda fora. Assente o carro RMS no braço superior e deslize-o à mão para alinhar as duas guias antes de apertar os manípulos.
-4. **Monte o fuso de foco.** Introduza o **M5×50 escareado** pelo furo lateral direito do carro RMS e prenda uma porca M5 por baixo da orelha. Coloque a segunda porca M5 no sextavado da roda, voltada para cima. Prenda o berço abaixo do braço fixo com dois M4×12 e deixe a roda livre entre eles. Passe o M5 pelo furo superior e gire a roda até a rosca pegar. O manípulo do braço superior serve para a altura inicial do carro. Segure o carro com a mão antes de afrouxá-lo.
-5. **Calibre a MD500 no carro.** Instale o anel de Ø23,65 mm na ponte e fixe as guias inferiores ao anel com dois M4×20. O corpo da MD500 encosta por baixo no batente plano; a forquilha e as molas a mantêm nessa posição. Use dois M4×20 e duas porcas para fixar o anel no rasgo da ponte. Deslize o anel para calibrar a distância entre a objetiva e a câmera, depois aperte os dois parafusos. Com a braçadeira na posição de referência (z≈78 mm), há cerca de 46 mm entre a traseira estimada da câmera e a base. Confira a curva do USB também na posição mais baixa que usar.
-6. **Use a roda para focar.** A roda laranja de **Ø36 mm** faz o carro, a objetiva e a câmera subirem e descerem juntos. O M5 comum avança **0,8 mm por volta**, com **0,2 mm em ¼ de volta**. O curso verificado no desenho é de **6 mm**. Durante esse ajuste, a distância objetiva–câmera fica travada, e o U-Slide, o LED, as lentes e o diafragma ficam parados. Use os manípulos superiores somente para configurar a iluminação.
-7. **Objetiva e tubos escuros.** O carro assume rosca **RMS de 20,32 mm, 36 fios/pol.**. Confirme com a objetiva quando ela chegar. Apoie o tubo estreito no topo da braçadeira da câmera, em torno do nariz. Encaixe o tubo largo por fora, com seu colar de Ø28,28 mm sobre o pescoço de Ø28 mm do carro. Uma tira fina de TPU ou fita removível pode dar atrito no colar. Retire os tubos caso ajuste o vão para fora do curso telescópico.
+3. **Prepare a guia e o fuso na bancada.** Encaixe duas porcas M4 nos rebaixos da guia. Introduza o M5×50 escareado na sapata e trave-o por baixo com uma porca M5. Pressione a segunda porca M5 na roda, com o sextavado para cima.
+4. **Prenda a guia à torre.** Insira a roda pela lateral do berço e a sapata por cima da guia. Gire a roda até pegar a rosca. Encoste a guia na torre e prenda com dois M4×20 pelo rasgo da coluna.
+5. **Monte o porta-objetiva e calibre a câmera.** Una o porta-objetiva à sapata com dois M4×16 e duas porcas, com as faces planas encostadas. Fixe cada ponte longa ao carro com dois M4×16. Prenda o anel simétrico com um M4×20 e uma porca por lado. Ajuste com a imagem ao vivo e aperte os dois parafusos alternando os lados ao encontrar a posição de trabalho. O modelo começa com **77,5 mm do ombro da objetiva ao batente da MD500**, cerca de 20 mm abaixo do limite anterior representado no visualizador.
+6. **Use a roda para focar.** A roda gira no berço fixo. O M5 leva a objetiva e a câmera juntas, a **0,8 mm por volta**. O visualizador mostra **6 mm** de curso. Observe a ponta da objetiva ao se aproximar da lâmina.
+7. **Instale os tubos longos depois de calibrar.** Apoie o tubo estreito no topo do anel da câmera. Encaixe o tubo largo por fora, com o colar sobre o pescoço RMS. Os tubos longos se encaixam entre **−39 e −20 mm** na escala da câmera do visualizador. Fora dessa faixa, retire os tubos para ajustar a câmera.
+
+Fotos da objetiva 20× e da montagem anterior: [comprimento total](docs/images/objetiva-comprimento.png), [medição na rosca](docs/images/objetiva-rosca.png), [diâmetro do corpo](docs/images/objetiva-corpo.png) e [montagem sob a platina](docs/images/objetiva-montagem.png).
 
 ## Retirar e recolocar a MD500
 
@@ -54,7 +66,9 @@ Comece com o porta-lente inferior perto de z=330 mm, acima do diafragma em z=307
 
 ## Suporte do LED
 
-O braço ajustável e o cartucho removível ficam na mesa 5. O LED estrela entra no rebaixo de Ø20,25 mm com o emissor para baixo. A presilha fecha com dois M4×20 e porcas sob o braço. Os dois canais separados deixam espaço para os contatos que você instalar mais adiante. No HTML, **LED desmontado** mostra a posição do LED, dos contatos e dos parafusos. As lâminas coloridas indicam o caminho dos contatos. A fiação e o interruptor ficam para uma etapa futura.
+Se o LED já estiver montado, abra o [projeto de impressão](Microscopio_K1C.3mf) e selecione o **Braço inferior do LED com porta-lente Ø25** na mesa 5. Apoie a lente no rebaixo de Ø25,45 mm antes de parafusar o cartucho e a presilha existentes. Se o vidro ficar solto, use tiras finas e macias entre a borda da lente e a parede do rebaixo para prendê-lo sem levantar o vidro do assento. Reaproveite os dois M4 × 20 com as porcas nos rebaixos inferiores. Os parafusos ficam a 38 mm entre centros. Para a lente medida, de Ø24,94 × 6,29 mm, a folga nominal entre o vidro e a ponta do emissor no desenho é de 0,83 mm. Confira essa folga na peça impressa antes de apertar.
+
+No HTML, **LED desmontado** mostra a ordem de montagem. Em **Simular luz**, varie as alturas e a abertura do diafragma para acompanhar o feixe até a amostra. A lente junto ao LED acompanha o braço. **Adicionar terceira lente** habilita o porta-lente intermediário e os ajustes de altura e focal. A focal inicial de 36 mm vem do valor anunciado. O traçado usa lentes finas e uma abertura de emissão aproximada.
 
 ## Diafragma de iluminação
 
@@ -64,20 +78,20 @@ Comece com o diafragma entre a lente inferior e a amostra, perto de z=307 mm, e 
 
 ## Primeiro teste óptico
 
-1. Coloque uma lâmina de teste com um alvo de contraste alto. A objetiva tem a marca **20/0.40 160/0.17**. Comece perto da posição inicial do HTML, com cerca de **154 mm entre o ombro da objetiva e o plano estimado do sensor**. Os 160 mm de marcação são o padrão de tubo mecânico, e o plano do sensor da MD500 foi estimado.
+1. Coloque uma lâmina de teste com um alvo de contraste alto. Comece com a MD500 em torno de 20 mm abaixo do limite antigo, perto de −27 mm no visualizador. Use a distância entre o ombro metálico da objetiva e o batente da câmera para registrar a posição. O valor inicial do visualizador é uma estimativa pelas fotos.
 2. Com a objetiva afastada do vidro, ajuste a distância da câmera no rasgo da ponte com uma lâmina de teste. Trave os dois M4 da braçadeira quando encontrar a posição de trabalho. Aproxime a objetiva usando o carro inteiro e faça o foco pela roda. Confira a distância de trabalho real e a folga em todo o movimento manual do U-Slide.
 3. Para testar o foco agora, ilumine a lâmina por cima com uma fonte de luz externa. Os dois porta-lentes podem ser montados separadamente para experimentar a posição das lentes mais adiante.
 4. O U-Slide que você já projetou tem vidro de aproximadamente **0,9 mm** de um lado e lamínula de **0,13–0,16 mm** do outro. Na configuração invertida, a objetiva vê pela face de baixo. Se essa face for o vidro grosso, a objetiva 0,17 pode perder nitidez ou ficar sem distância de trabalho suficiente. Valide primeiro com a lamínula voltada para baixo em uma amostra de teste que possa operar assim. Para a câmara com poços, confira qual face pode ficar para baixo sem vazar antes de mudar a orientação.
 
-O espaço para o plugue USB e o alojamento RMS foram dimensionados por estimativa. O ajuste final da objetiva e a nitidez do U-Slide ainda precisam de conferência física.
+O espaço para o plugue USB e o encaixe da rosca impressa precisam de conferência física, assim como o ajuste final da objetiva e a nitidez do U-Slide.
 
 ## Arquivos-fonte
 
 A pasta `fonte` contém o gerador, o perfil em JSON e os arquivos do visualizador. Para regenerar os mesmos arquivos na raiz do projeto:
 
 ```bash
-uv venv /tmp/microscopio-env
-uv pip install --python /tmp/microscopio-env/bin/python manifold3d numpy trimesh
+uv venv --python 3.13 /tmp/microscopio-env
+uv pip install --python /tmp/microscopio-env/bin/python manifold3d==3.5.5 numpy trimesh
 npm install --prefix /tmp/microscopio-js three@0.180.0 esbuild@0.25.12
 NODE_PATH=/tmp/microscopio-js/node_modules /tmp/microscopio-js/node_modules/.bin/esbuild fonte/visual.js --bundle --minify --legal-comments=inline --outfile=/tmp/microscopio-view.js
 /tmp/microscopio-env/bin/python fonte/gerar.py /tmp/microscopio-view.js

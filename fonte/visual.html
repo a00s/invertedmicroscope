@@ -10,6 +10,7 @@
 main{display:grid;grid-template-columns:minmax(0,1fr) 325px;min-height:calc(100dvh - 74px)}
 #viewer{position:relative;min-height:590px;height:calc(100dvh - 74px);background:#263638;overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none}aside{padding:18px 20px;overflow:auto;max-height:calc(100dvh - 74px);border-left:1px solid var(--line);background:#172326}
+#ray-plot{position:absolute;inset:0;background:#172326} #viewer[data-mode="light"]>canvas:first-child{visibility:hidden}
 .toolbar{position:absolute;top:15px;left:15px;display:flex;gap:7px;flex-wrap:wrap}
 button{color:var(--ink);background:#203134;border:1px solid #546b6e;border-radius:6px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--accent)}
 #explain{position:absolute;bottom:15px;left:15px;right:15px;font-size:13px;color:#d9e7e4;pointer-events:none}
@@ -22,7 +23,8 @@ button{color:var(--ink);background:#203134;border:1px solid #546b6e;border-radiu
 <header><h1>Microscópio invertido</h1><small>Montagem · K1C</small></header>
 <main>
 <section id="viewer" aria-label="Montagem interativa em 3D">
- <div class="toolbar"><button id="iso">Perspectiva</button><button id="front">Frente</button><button id="back">Traseira</button><button id="focusDetail">Detalhe do foco</button><button id="cameraDetail">Encaixe da câmera</button><button id="ledDetail">LED desmontado</button><button id="diaDetail">Diafragma</button><button id="lowerDetail">Lente inferior</button><button id="reset">Restaurar ajustes</button></div>
+ <div id="ray-plot" hidden><canvas id="rays" role="img" aria-label="Corte lateral com o traçado de raios entre o LED e a amostra"></canvas></div>
+ <div class="toolbar"><button id="iso">Perspectiva</button><button id="front">Frente</button><button id="back">Traseira</button><button id="focusDetail">Detalhe do foco</button><button id="cameraDetail">Encaixe da câmera</button><button id="ledDetail">LED desmontado</button><button id="diaDetail">Diafragma</button><button id="lowerDetail">Lente inferior</button><button id="lightDetail" aria-pressed="false">Simular luz</button><button id="reset">Restaurar ajustes</button></div>
  <div id="explain"><div id="part" aria-live="polite"></div><div id="viewhint">Arraste para girar · role para aproximar · clique numa peça para identificá-la</div></div>
 </section>
 <aside aria-label="Ajustes mecânicos">
@@ -34,14 +36,19 @@ button{color:var(--ink);background:#203134;border:1px solid #546b6e;border-radiu
 <label class="check"><input id="usb" type="checkbox" checked> Mostrar envelope do USB</label>
 <label class="check"><input id="detach" type="checkbox"> Retirar câmera</label>
 <h2>Iluminação</h2><div id="light-controls"></div>
-<label class="check"><input id="lens2" type="checkbox" checked> Instalar a segunda lente</label>
+<label class="check"><input id="lens2" type="checkbox"> Adicionar terceira lente</label>
 <label class="check"><input id="diaphragm" type="checkbox" checked> Mostrar diafragma</label>
 <label class="check" for="aperture">Abertura <select id="aperture">
 <option value="0">Ø3 mm</option><option value="1">Ø5 mm</option><option value="2">Ø7 mm</option>
 <option value="3">Ø10 mm</option><option value="4" selected>Ø14 mm</option><option value="5">Ø18 mm</option>
 </select></label>
+<section id="simulation" hidden>
+<h2>Simulação de luz</h2><div id="simulation-controls"></div>
+<p id="light-result" aria-live="polite"></p>
+<p>Modelo de lentes finas com emissão aproximada. O traçado estima a extensão do feixe no corte, sem prever brilho ou uniformidade.</p>
+</section>
 <p id="status" aria-live="polite"></p>
-<p id="detail-note">A roda lateral move a objetiva e a câmera juntas. A platina e a iluminação ficam na coluna.</p>
+<p id="detail-note">A roda presa à torre move a objetiva e a câmera juntas. A platina e a iluminação ficam na coluna.</p>
 </aside>
 </main>
 <script type="application/octet-stream" id="geometry"><!--GEOMETRIA--></script>

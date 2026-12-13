@@ -1,19 +1,21 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {drawLight} from './luz.js';
 
 const $ = id => document.getElementById(id);
 const keys = [
   ['sample-controls','slideX','U-Slide, X',-22,22,0,1,'mm'],
   ['sample-controls','slideY','U-Slide, Y',-10,10,0,1,'mm'],
-  ['image-controls','camera','Calibração da MD500 no carro',72,126,78,1,'mm'],
-  ['image-controls','coarse','Altura do carro no trilho',227,264,228,1,'mm'],
-  ['image-controls','fine','Curso da roda lateral',-3,3,0,.05,'mm'],
+  ['image-controls','camera','Posição da MD500 desde a referência',-39,5,-27,.5,'mm'],
+  ['image-controls','fine','Curso da roda de foco',-6,0,-2,.05,'mm'],
   ['image-controls','yaw','Giro da câmera e do USB',-180,180,0,5,'°'],
   ['light-controls','dia','Altura do diafragma',306,363,307,1,'mm'],
   ['light-controls','low','Altura geral da lente inferior',326,385,330,1,'mm'],
   ['light-controls','lowerFine','Manípulo da lente inferior',-3,3,0,.1,'mm'],
-  ['light-controls','high','Lente superior',326,405,362,1,'mm'],
-  ['light-controls','led','Suporte do LED',326,419,406,1,'mm'],
+  ['light-controls','high','Altura da terceira lente',326,405,362,1,'mm'],
+  ['light-controls','led','Altura do conjunto LED + lente',326,419,406,1,'mm'],
+  ['simulation-controls','focal','Focal das lentes existentes',15,100,36,1,'mm'],
+  ['simulation-controls','focalThird','Focal da terceira lente',15,100,36,1,'mm'],
 ];
 const fields = {};
 for (const [section,key,label,min,max,value,step,unit] of keys) {
@@ -94,17 +96,17 @@ async function start() {
       return [k,v];
     }));
     const lens2=$('lens2').checked;
-    const carriageZ=a.coarse-228+a.fine;
-    const cameraZ=carriageZ+a.camera-78;
+    for (const key of ['high','focalThird']) fields[key].input.disabled=!lens2;
+    const carriageZ=a.fine;
+    const cameraZ=carriageZ+a.camera;
     const detached=$('detach').checked;
     const delta={estrutura:[0,0,0],amostra:[a.slideX,a.slideY,0],camera:[0,0,cameraZ],
         camunit:[0,0,cameraZ-(detached?18:0)],camfork:[0,detached?-47:0,cameraZ],
-        usb:[0,0,cameraZ],objbase:[0,0,a.coarse-228],wheel:[0,0,a.coarse-228],
-        guide:[0,0,0],obj:[0,0,carriageZ],dia:[0,0,a.dia-307],diadisc:[0,0,a.dia-307],lowerbase:[0,0,a.low-330],lowerknob:[0,0,a.low-330+a.lowerFine],lente1:[0,0,a.low-330+a.lowerFine],lente2:[0,0,a.high-362]};
-    const ledOffsets={led:0,ledseat:21,ledcontacts:31,ledchip:43,ledcap:64,ledscrews:78};
+        usb:[0,0,cameraZ],objbase:[0,0,0],wheel:[0,0,0],
+        obj:[0,0,carriageZ],dia:[0,0,a.dia-307],diadisc:[0,0,a.dia-307],lowerbase:[0,0,a.low-330],lowerknob:[0,0,a.low-330+a.lowerFine],lente1:[0,0,a.low-330+a.lowerFine],lente2:[0,0,a.high-362]};
+    const ledOffsets={led:0,ledlens:10,ledseat:21,ledcontacts:31,ledchip:43,ledcap:64,ledscrews:78};
     for (const group of Object.keys(ledOffsets)) delta[group]=[0,0,a.led-406];
-    const tubeGap = 217.5 + delta.obj[2] - (88 + delta.camera[2]);
-    const tubeOK = tubeGap >= 113 && tubeGap <= 210;
+    const tubeOK = a.camera >= -39 && a.camera <= -20;
     for (const {mesh,spec} of objects) {
       mesh.position.set(...spec.position.map((p,i)=>p+delta[spec.group][i]));
       const isLed=Object.hasOwn(ledOffsets,spec.group);
@@ -116,7 +118,7 @@ async function start() {
         (spec.group==='lowerknob' ? a.lowerFine*360/.7 : 0) +
         (spec.group==='diadisc' ? -60*Number($('aperture').value) : 0);
       mesh.rotation.z = THREE.MathUtils.degToRad(angle);
-      const focusPart=['obj','objbase','wheel','guide','camera','camunit','camfork','usb'].includes(spec.group) && spec.visibility!=='tubo';
+      const focusPart=['obj','objbase','wheel','camera','camunit','camfork','usb'].includes(spec.group) ;
       const cameraPart=['camera','camunit','camfork','usb'].includes(spec.group) && spec.visibility!=='tubo';
       mesh.visible=spec.visibility!=='somente-mesa'&&(spec.visibility!=='segunda'||lens2)&&(spec.visibility!=='tubo'||($('shroud').checked&&tubeOK))
         &&(spec.group!=='lente2'||lens2)&&(spec.visibility!=='ferragens'||$('hardware').checked)
@@ -126,40 +128,58 @@ async function start() {
     }
     grid.visible=mode==='all';
     const notices=[];
-    if (carriageZ>=1.3) notices.push('A ponta estimada está próxima do U-Slide. Baixe a objetiva antes de deslizar a amostra.');
+    if (carriageZ>=0) notices.push('A ponta estimada está próxima do U-Slide. Baixe a objetiva antes de deslizar a amostra.');
     if ((lens2 && a.high-a.low<30) || a.led-(lens2?a.high:a.low)<30) notices.push('Os suportes de iluminação se sobrepõem neste ajuste.');
     if ($('diaphragm').checked && (a.low-a.dia<22.1||Math.min(lens2?Math.abs(a.dia-a.high-.5):Infinity,Math.abs(a.dia-a.led-.5))<15.5)) notices.push('Deixe mais espaço entre o diafragma e os outros braços de iluminação.');
     if (mode==='all' && $('shroud').checked&&!tubeOK) notices.push('Tubo recolhido da vista. Este vão excede o curso do encaixe telescópico.');
-    const aim = 153.5-(a.camera-78);
+    if (mode==='light') {
+      $('light-result').textContent=drawLight($('rays'), {
+        ...a, lens3:lens2, aperture:$('diaphragm').checked ? [3,5,7,10,14,18][Number($('aperture').value)] : 0
+      });
+    }
+    const shoulderGap = 50.5-a.camera;
     $('status').classList.toggle('warn',notices.length>0);
-    $('status').textContent=notices.join(' ') || (mode==='lower'
+    $('status').textContent=notices.join(' ') || (mode==='light' ? '' : mode==='lower'
       ?`Porta-lente inferior: ${(a.low+a.lowerFine).toFixed(1)} mm.`
       :mode==='dia'
       ?`Abertura no eixo: ${$('aperture').selectedOptions[0].textContent}.`
       :detached?'Câmera retirada. A braçadeira continua calibrada.'
-      :`Objetiva ao sensor estimado: ${aim.toFixed(1)} mm · Foco fino: ${a.fine.toFixed(2)} mm.`);
+      :`Ombro da objetiva ao batente da câmera: ${shoulderGap.toFixed(1)} mm · Foco fino: ${a.fine.toFixed(2)} mm.`);
   }
   function changeView(next,pos,target) {
     mode=next;
+    host.dataset.mode=next;
+    $('ray-plot').hidden=next!=='light';
+    $('simulation').hidden=next!=='light';
+    $('lightDetail').setAttribute('aria-pressed',String(next==='light'));
     $('part').textContent='';
     $('viewhint').textContent=next==='focus'?'Use os controles de ¼ de volta e veja a objetiva e a câmera subirem juntas.'
       :next==='camera'?'Marque Retirar câmera para ver a forquilha sair pela frente e a câmera por baixo.'
-      :next==='led'?'De baixo para cima: braço, cartucho, contatos, LED, presilha e dois parafusos.'
+      :next==='led'?'O novo braço inferior recebe a lente. O cartucho e a presilha do LED ficam por cima.'
+      :next==='light'?'Raios em amarelo · cruzes indicam raios bloqueados.'
       :next==='lower'?'Use o controle Manípulo da lente inferior para subir ou baixar a lente.'
       :next==='dia'?'Gire o disco pela borda até o próximo clique. O número junto à lingueta indica a abertura no eixo.'
       :'Arraste para girar · role para aproximar · clique numa peça para identificá-la';
-    $('detail-note').textContent=next==='focus'?'A ponte liga a objetiva à câmera. Os dois M4 na braçadeira calibram a distância ao sensor. A roda move o carro inteiro.'
+    $('detail-note').textContent=next==='focus'?'A roda gira no berço fixo à torre. O M5 e a sapata sobem com a objetiva e a câmera.'
       :next==='camera'?'Pressione a lingueta e puxe a forquilha. Ao recolocar, empurre a câmera até o batente e deslize a forquilha até travar. Os apoios azuis são flexíveis.'
-      :next==='led'?'O LED entra no rebaixo com o emissor para baixo. As duas lâminas coloridas indicam onde passam os contatos. A presilha segura a borda da estrela.'
+      :next==='led'?'Os dois M4 unem o novo porta-lente ao cartucho e à presilha do LED.'
+      :next==='light'?'Ajuste as alturas e alterne a terceira lente. A lente junto ao LED sobe e desce com o conjunto.'
       :next==='lower'?'O M4 sobe o porta-lente pela guia. A altura geral continua ajustável pelo trilho traseiro.'
       :next==='dia'?'A lingueta dianteira encaixa nas seis posições do disco. O manípulo traseiro regula a altura do braço.'
-      :'A roda lateral move a objetiva e a câmera juntas. A platina e a iluminação ficam na coluna.';
+      :'A roda presa à torre move a objetiva e a câmera juntas. A platina e a iluminação ficam na coluna.';
     adjust();
-    setView(pos,target);
+    if (pos) setView(pos,target);
   }
   $('iso').onclick = () => changeView('all',[505,-640,463]);
   $('front').onclick = () => changeView('all',[0,-755,218]);
   $('back').onclick = () => changeView('all',[100,760,290]);
+  $('lightDetail').onclick = () => {
+    if (mode==='light') changeView('all',[505,-640,463]);
+    else {
+      changeView('light');
+      $('light-controls').scrollIntoView({block:'nearest'});
+    }
+  };
   $('ledDetail').onclick = () => {
     const z=448+Number(fields.led.input.value)-406;
     changeView('led',[158,-207,z+123],[0,13,z]);
@@ -170,7 +190,7 @@ async function start() {
     changeView('dia',[136,-172,z+169],[10,12,z]);
   };
   $('cameraDetail').onclick = () => {
-    const z=78+Number(fields.camera.input.value)-78+Number(fields.coarse.input.value)-228+Number(fields.fine.input.value);
+    const z=194+Number(fields.camera.input.value)+Number(fields.fine.input.value);
     changeView('camera',[-129,-190,z+20],[-10,-16,z-12]);
   };
   $('lowerDetail').onclick = () => {
@@ -178,8 +198,8 @@ async function start() {
     changeView('lower',[147,-140,z+101],[16,23,z]);
   };
   $('focusDetail').onclick = () => {
-    const z=160+Number(fields.coarse.input.value)-228;
-    changeView('focus',[-215,-367,z+142],[-14,13,z]);
+    const z=224;
+    changeView('focus',[235,-295,z+94],[0,28,z]);
   };
   for (const field of Object.values(fields)) field.input.addEventListener('input',adjust);
   for (const id of ['lens2','shroud','usb','hardware','diaphragm','aperture','detach']) $(id).addEventListener('change',adjust);
@@ -192,7 +212,8 @@ async function start() {
   }
   $('reset').onclick=()=>{
     for (const {input} of Object.values(fields)) input.value=input.defaultValue;
-    for (const id of ['lens2','shroud','usb','hardware','diaphragm']) $(id).checked=true;
+    for (const id of ['shroud','usb','hardware','diaphragm']) $(id).checked=true;
+    $('lens2').checked=false;
     $('aperture').value='4';
     $('detach').checked=false;
     changeView('all',[505,-640,463]);
@@ -201,8 +222,9 @@ async function start() {
     camera.aspect=host.clientWidth/host.clientHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(host.clientWidth,host.clientHeight,false);
+    if (mode==='light') adjust();
   }).observe(host);
   adjust();
-  renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
+  renderer.setAnimationLoop(()=>{if(mode!=='light'){controls.update();renderer.render(scene,camera);}});
 }
 start().catch(e=>{console.error(e);$('part').textContent='O visualizador 3D não pôde iniciar neste navegador.';});
