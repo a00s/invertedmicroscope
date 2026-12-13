@@ -107,9 +107,9 @@ If you only want a first image, build the frame, stage and camera carriage first
 
 ## Illustrated assembly
 
-Lay out the parts on a clean table with the [fastener list](#fasteners-materials-and-tools) nearby. Read each illustration from left to right. The left panel shows the whole microscope in light gray, with the part being installed highlighted in orange at its final location. The right panel zooms in on the connection and uses arrows to show how it fits.
+Lay out the parts on a clean table with the [fastener list](#fasteners-materials-and-tools) nearby. Read each illustration from left to right. The left panel shows the whole microscope in light gray, with the part being installed highlighted in orange at its final location. The right panel zooms in on the connection.
 
-[Frame](#frame) · [Stage and guides](#stage-and-fixed-guides) · [Focus assembly](#moving-focus-assembly) · [Camera](#removable-camera) · [Light shields](#light-shields) · [Condenser and aperture](#condenser-lenses-and-aperture) · [LED](#led-cartridge)
+[Frame](#frame) · [Stage and guides](#stage-and-fixed-guides) · [Focus assembly](#tower-mounted-focus-assembly) · [Camera](#removable-camera) · [Light shields](#light-shields) · [Condenser and aperture](#condenser-lenses-and-aperture) · [LED](#led-cartridge)
 
 ### Before you start
 
@@ -208,6 +208,8 @@ The stage lies flat and the top opening is the smaller Ø19 mm end.
 
 ### Tower-mounted focus assembly
 
+![Front and rear views of the focus guide, wheel, RMS holder and extended bridges](docs/images/focus-carriage.png)
+
 1. Seat two M4 nuts in the front guide. Fit the M5 × 50 screw in the carriage and lock it with a nut. Press the other M5 nut into the focus wheel.
 2. Slip the wheel into its cage from the side. Slide the carriage onto the guide from above and turn the wheel to engage the screw.
 3. Attach the guide to the existing slot in the upper column with two M4 × 20 screws from the rear. Check that the carriage moves freely before installing the optics.
@@ -230,6 +232,12 @@ The front lens points up toward the stage.
 ### Removable camera
 
 #### 14. Fix the camera stop ring to both bridges
+
+![Stop ring and calibration screws in the long bridge slots](docs/images/assembly/14-camera-ring.png)
+
+Set the MD500 slider to **−27 mm** for the illustrated starting position. Measure from the objective shoulder to the underside of the stop ring where the camera body seats. The **77.5 mm** dimension excludes the distance to the sensor. The full adjustment range is **45.5–89.5 mm** with the shields removed.
+
+![77.5 mm between the objective shoulder and the MD500 stop](docs/images/md500-spacing.png)
 
 Use the symmetric ring from plate 4, two M4 × 20 screws and two nuts. Fit one screw in each slot and seat the printed locating bosses in the slots. Slide both sides of the ring together while setting camera height, then tighten the screws.
 
@@ -285,7 +293,9 @@ To remove the camera, unplug USB, support the body, press the fork tab inward an
 
 ### Light shields
 
-After calibrating the camera height, nest the extended shields from plate 10. Rest the narrow shield on the camera ring and slide the wide shield up onto the neck under the RMS holder. The long shields fit from −39 to −20 mm on the viewer’s camera scale. Remove them to adjust outside this range.
+![The same camera position before and after fitting the extended telescoping shields](docs/images/assembly/20-seat-tubes.png)
+
+After calibrating the camera height, nest the extended shields from plate 10. Rest the narrow shield on the camera ring and slide the wide shield up onto the neck under the RMS holder. The long shields fit from −39 to −20 mm on the viewer’s camera scale (70.5–89.5 mm shoulder to stop). Remove them to adjust outside this range.
 
 ### Condenser lenses and aperture
 
@@ -449,7 +459,7 @@ An external lamp is enough for the first focus test. For a powered cartridge, us
 
 1. **Check the camera feed.** Turn on the computer's live view for the MD500. With a light above the stage, cover and uncover the stage opening. The image should get darker and brighter.
 2. **Choose a simple target.** Put a high-contrast test slide over the hole. Start with a thin coverslip facing the objective below the stage. For the U-Slide reference build, the two faces differ: roughly 0.9 mm slide glass on one side and a 0.13–0.16 mm coverslip on the other. The 0.17 objective is intended for a thin coverslip facing down toward it. Check that the chamber can sit in that orientation without leaking.
-3. **Set the optical spacing.** Start about 20 mm below the former lower limit. The viewer starts at **77.5 mm from the objective shoulder to the camera stop**. Adjust the camera in the slot and tighten both screws, alternating sides, once the image is in focus.
+3. **Set the optical spacing.** Start at −27 mm on the MD500 slider. The viewer starts at **77.5 mm from the objective shoulder to the camera stop**. Adjust the camera in the slot and tighten both screws, alternating sides, once the image is in focus.
 4. **Bring the carriage to the sample.** Start with the objective lowered. Turn the wheel in small increments and watch the gap between the objective and slide from the side.
 5. **Fine-focus with the main wheel.** Watch a dark edge or line in the live image as you turn the wheel. Go a little past the best image only if there is safe clearance, then approach the best position from the same direction to take up any play in the mechanism.
 6. **Tune the lighting separately.** Begin with one condenser and a wide aperture. Adjust the lower condenser height until the field is evenly lit, then try a smaller aperture and compare contrast. Add the upper lens later if you want to test the two-lens setup. Check objective clearance before moving the slide by hand.

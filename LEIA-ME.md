@@ -42,6 +42,10 @@ Para o microscópio já montado, selecione o que precisa trocar:
 6. **Use a roda para focar.** A roda gira no berço fixo. O M5 leva a objetiva e a câmera juntas, a **0,8 mm por volta**. O visualizador mostra **6 mm** de curso. Observe a ponta da objetiva ao se aproximar da lâmina.
 7. **Instale os tubos longos depois de calibrar.** Apoie o tubo estreito no topo do anel da câmera. Encaixe o tubo largo por fora, com o colar sobre o pescoço RMS. Os tubos longos se encaixam entre **−39 e −20 mm** na escala da câmera do visualizador. Fora dessa faixa, retire os tubos para ajustar a câmera.
 
+![Distância inicial entre o ombro da objetiva e o batente da câmera](docs/images/md500-spacing.png)
+
+Na escala da MD500, **−27 mm** corresponde à distância inicial de **77,5 mm**. O curso permite ajustar essa distância de **45,5 a 89,5 mm**. Com os tubos longos instalados, use apenas **70,5 a 89,5 mm**. A medida termina no batente do corpo da câmera, sem incluir a distância interna até o sensor.
+
 **Objetiva 20×**
 
 | Comprimento total | Medição da rosca |
