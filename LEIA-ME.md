@@ -2,6 +2,10 @@
 
 Abra [Microscopio_K1C.3mf](Microscopio_K1C.3mf) como **projeto** no Creality Print. Abra [Microscopio_3D.html](Microscopio_3D.html) no navegador para girar a montagem, identificar as peças e simular os ajustes. O HTML funciona offline.
 
+| Microscópio montado em funcionamento | Escala da lâmina micrométrica na tela do computador |
+|:---:|:---:|
+| ![Microscópio montado em funcionamento](docs/images/microscope-in-use.png) | ![Escala da lâmina micrométrica na tela do computador](docs/images/micrometer-screen.png) |
+
 A base mede **172 × 176 mm**. A altura de **433 mm é da coluna montada**. As duas partes da coluna são impressas deitadas: **58 × 213 × 29 mm** e **58 × 210 × 29 mm**. A K1C comporta **220 × 220 × 250 mm**. [Dimensões oficiais da K1C](https://www.creality.com/products/k1c-carbon-3d-printer)
 
 No visualizador, use **Traseira** para localizar os manípulos, **Detalhe do foco** para ver o M5 × 50, **Encaixe da câmera** para simular a retirada e **LED desmontado** para ver o cartucho e os parafusos. As cabeças, hastes e porcas em cinza são ferragens que você já tem. As peças coloridas de PLA estão no 3MF.

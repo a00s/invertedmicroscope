@@ -2,6 +2,10 @@
 
 A DIY transmitted-light microscope designed for a Creality K1C. The slide rests on a flat stage, the illumination comes from above, and a 20× objective and USB camera look up from below. It is designed for experimenting with brightfield imaging, lighting and slide chambers such as the U-Slide.
 
+| Assembled microscope in use | Stage micrometer scale on the laptop screen |
+|:---:|:---:|
+| ![Assembled microscope in use](docs/images/microscope-in-use.png) | ![Stage micrometer scale on the laptop screen](docs/images/micrometer-screen.png) |
+
 ![CAD preview of the assembled inverted microscope, with the illumination above the stage and the objective and camera below](docs/images/microscope-assembly.png)
 
 **Project files** · [Seven-plate Creality Print project](Microscopio_K1C.3mf) · [Interactive 3D viewer](Microscopio_3D.html)
