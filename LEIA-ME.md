@@ -42,7 +42,13 @@ Para o microscópio já montado, selecione o que precisa trocar:
 6. **Use a roda para focar.** A roda gira no berço fixo. O M5 leva a objetiva e a câmera juntas, a **0,8 mm por volta**. O visualizador mostra **6 mm** de curso. Observe a ponta da objetiva ao se aproximar da lâmina.
 7. **Instale os tubos longos depois de calibrar.** Apoie o tubo estreito no topo do anel da câmera. Encaixe o tubo largo por fora, com o colar sobre o pescoço RMS. Os tubos longos se encaixam entre **−39 e −20 mm** na escala da câmera do visualizador. Fora dessa faixa, retire os tubos para ajustar a câmera.
 
-Fotos da objetiva 20× e da montagem anterior: [comprimento total](docs/images/objetiva-comprimento.png), [medição na rosca](docs/images/objetiva-rosca.png), [diâmetro do corpo](docs/images/objetiva-corpo.png) e [montagem sob a platina](docs/images/objetiva-montagem.png).
+**Objetiva 20×**
+
+| Comprimento total | Medição da rosca |
+|:---:|:---:|
+| ![Comprimento total](docs/images/objetiva-comprimento.png) | ![Medição da rosca](docs/images/objetiva-rosca.png) |
+| Diâmetro do corpo | Montagem anterior sob a platina |
+| ![Diâmetro do corpo](docs/images/objetiva-corpo.png) | ![Montagem anterior sob a platina](docs/images/objetiva-montagem.png) |
 
 ## Retirar e recolocar a MD500
 

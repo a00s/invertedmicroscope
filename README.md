@@ -77,7 +77,11 @@ These are the original parts and caliper measurements used to size the printed h
 
 **20× objective**
 
-[Overall length](docs/images/objetiva-comprimento.png), [mount thread measurement](docs/images/objetiva-rosca.png), [body diameter](docs/images/objetiva-corpo.png) and [previous assembly under the stage](docs/images/objetiva-montagem.png).
+| Overall length | Thread measurement |
+|:---:|:---:|
+| ![Overall length](docs/images/objetiva-comprimento.png) | ![Thread measurement](docs/images/objetiva-rosca.png) |
+| Body diameter | Previous assembly under the stage |
+| ![Body diameter](docs/images/objetiva-corpo.png) | ![Previous assembly under the stage](docs/images/objetiva-montagem.png) |
 
 Plate 10 adds 32 mm of camera drop. For an assembled microscope, reuse the RMS holder, camera stop ring, fork guides, fork, springs and fasteners.
 
