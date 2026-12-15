@@ -1,0 +1,154 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MD500 · Exploração óptica</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1450px;padding:22px 3vw;background:#091018;color:#eef6fa;font:15px/1.5 system-ui}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.03em;margin:4px 0}main{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}article,details{min-width:0;background:#111d28;border:1px solid #293945;padding:16px;border-radius:14px}small,summary,a,#count{color:#7fe3cb}small{font:13px monospace}select,button{background:#203244;color:inherit;padding:8px 11px;border:1px solid #3c5264;border-radius:7px;cursor:pointer;font-size:14px}canvas{display:block;width:min(100%,60vh);margin:14px auto;border-radius:9px;touch-action:none;aspect-ratio:1}#cloud{cursor:grab}p,label{color:#bad0db;font-size:14px}p{margin:8px 0}input{accent-color:#69e8ca;vertical-align:middle}#bar{background:linear-gradient(90deg,#5992ff,#66e5cc,#ffad56);height:7px;flex:1;border-radius:8px}#quality{color:#ffc884}summary{cursor:pointer}#source{max-width:100%}#state{font-size:13px} @media(max-width:870px){main{grid-template-columns:1fr}body{padding:10px}article{padding:10px}}
+main.alone{display:block}main.alone article:first-child{display:none}main.alone #cloud{width:min(100%,75vh)}main.alone article{max-width:980px;margin:auto}#cloud:focus-visible{outline:2px solid #76e3cd}
+</style>
+<header><div><small>MD500　/　AMOLED · MICROSCOPIA ANGULAR</small><h1>Estrutura no ponto marcado</h1><div id="loc"></div></div><div><small id="state">Lendo medições…</small><p id="run"></p><a id="zip" href="celula.zip" download>Baixar conjunto offline</a></div></header>
+<main><article><div class="row"><b>Imagem 2D</b><select id="source"></select></div>
+<div class="row"><button id="synth">Síntese</button><button id="center">Centro</button><button id="dark">Anel 6</button></div><canvas id="photo" width="768" height="768"></canvas>
+<div class="row"><label><input id="line" type="checkbox" checked> Contorno</label><label><input id="spot" type="checkbox"> Seu ponto</label><label><input id="valid" type="checkbox"> Área com dados</label><button id="zoom">Ampliar</button></div>
+<p id="info"></p><a id="saveImg" download="imagem.png">Salvar imagem 2D</a></article>
+<article><div class="row"><b>3D · deslocamento relativo</b><button id="spin" type="button">Pausar giro</button><button id="reset">Topo</button><button id="side">Perfil</button><button id="bottom">Por baixo</button><button id="solo">Só 3D</button></div>
+<div class="row"><select id="layer" aria-label="Conjunto de medições"></select><small id="metric"></small></div>
+<canvas id="cloud" tabindex="0" aria-label="Vista 3D. Use as setas para girar." width="768" height="768"></canvas>
+<div class="row" id="legend" style="display:none"><small>−3 px</small><div id="bar"></div><small>+3 px</small></div>
+<div class="row"><label><input id="byZ" type="checkbox" checked> Cor por Z</label><label>Escala Z <input id="z" type="range" min="1" max="35" value="28"> <output id="zLabel"></output></label><small id="angleReadout"></small></div>
+<p id="count"></p><p id="inspect">Clique na imagem 2D para consultar uma posição.</p><p><a id="download" href="disparidade.glb" download>Baixar modelo GLB · Z ×1</a> · Arraste para girar 360° e use a roda para ampliar. Os espaços vazios indicam falta de concordância entre as medições.</p></article></main>
+<p id="quality">Cada ponto tem um único valor de deslocamento relativo. O mapa não representa camadas internas. A vista 3D não usa o brilho da foto. A profundidade real, o sentido do relevo e a identidade das estruturas internas permanecem desconhecidos.</p>
+<details><summary>Como interpretar a reconstrução</summary><p id="method"></p><p>O traçado manual delimita a região analisada. Os pontos vizinhos compartilham janelas de 41 × 41 pixels. A contagem indica cobertura da imagem, não medições independentes. Mudanças de iluminação, difração, movimento e refração podem produzir deslocamentos aparentes. Os anéis permitem comparar contraste, sem comprovar campo escuro. Nenhum ponto foi adicionado para preencher lacunas.</p></details>
+<script>
+const $=id=>document.getElementById(id),p=$('photo').getContext('2d'),g=$('cloud').getContext('2d')
+let chosen=null,d,im,scale=1.5,yaw=-.25,tilt=1.08,zoom=2.3,drag,loading=false
+function load(s){const i=new Image();i.src='data:image/png;base64,'+s;return i.decode().then(()=>i)}
+function draw(){
+ if(!im)return
+ p.setTransform(scale,0,0,scale,384-scale*256,384-scale*256);p.drawImage(im,0,0)
+ if($('valid').checked){p.fillStyle='#22ffbc66';for(let [x,y] of d.points)p.fillRect(x,y,1,1)}
+ if($('line').checked){p.beginPath();for(let [x,y] of d.outline)p.lineTo(x,y);p.closePath();p.strokeStyle='#76ffda';p.lineWidth=2/scale;p.stroke()}
+ if(chosen){p.strokeStyle='#ffba70';p.lineWidth=2/scale;p.beginPath();p.arc(...chosen,5,0,Math.PI*2);p.stroke()}
+ if($('spot').checked){let [x,y]=d.spot;p.strokeStyle='#ffae48';p.beginPath();p.arc(x,y,7,0,7);p.stroke()}
+}
+function lookup(){
+ if(!chosen)return
+ let [x,y]=chosen,q=d.points.find(t=>t[0]===x&&t[1]===y)
+ $('inspect').textContent='Câmera ('+(d.target.x+x-d.spot[0])+', '+(d.target.y+y-d.spot[1])+') · '+(q?'deslocamento '+q[2]+' px':'sem correspondência aceita')
+}
+$('photo').onclick=e=>{
+ const box=$('photo').getBoundingClientRect()
+ chosen=[e.clientX-box.left,e.clientY-box.top].map(n=>Math.max(0,Math.min(511,Math.floor((n*768/box.width-384)/scale+256))))
+ lookup();draw();render()
+}
+async function select(){let k=$('source').value;im=await load(d.views[k]);draw()
+ $('saveImg').href=im.src;$('saveImg').download=k+'.png'
+ $('info').textContent=k.startsWith('Fonte ')||k.startsWith('Incidência')||k.startsWith('Setor')||k.includes('· +')||k.includes('· −')?'Vista deslocada pela direção da luz. As posições referem-se ao quadro central.':k.startsWith('Síntese')?'Mediana de 24 vistas alinhadas, com contraste local. Cada vista combina quatro quadros.':k==='Média central'?'16 quadros centrais alinhados, com fundo descontado e contraste ajustado.':k.startsWith('Anel')?'Raio externo em pixels do AMOLED. Brilho normalizado por imagem.':'Contraste ajustado para visualização. Compare o detalhe central e as bordas.'}
+function render(){
+ if(!d)return
+ const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(tilt),s=Math.sin(tilt),m=zoom
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='#060e17';g.fillRect(0,0,768,768)
+ const height=+$('z').value,byZ=$('byZ').checked
+ $('zLabel').textContent='×'+height
+ $('legend').style.display=byZ?'flex':'none'
+ let marker
+ const pts=d.points.map(([x,y,h],i)=>{x-=275;y-=265;let u=x*b+y*a;return [384+m*(x*a-y*b),384+m*(u*c-h*s*height),u*s+h*c*height,h,i]})
+ if(byZ)pts.sort((x,y)=>x[2]-y[2])
+ g.fillStyle='#82d5d0'
+ const size=Math.max(1,Math.round(m*.78))
+ for(let [x,y,,h,i] of pts){
+  if(chosen&&d.points[i][0]===chosen[0]&&d.points[i][1]===chosen[1])marker=[x,y]
+  if(byZ){
+   const t=Math.min(1,Math.abs(h)/3),v=h<0?[89,146,255]:[255,173,86]
+   g.fillStyle='rgb('+v.map((q,i)=>Math.round(q*t+[102,229,204][i]*(1-t))).join(',')+')'
+  }
+  g.fillRect(Math.round(x),Math.round(y),size,size)
+ }
+ const deg=Math.round(tilt*180/Math.PI)%360
+ g.fillStyle='#cbe5e8';g.font='19px monospace';$('angleReadout').textContent=((deg+360)%360)+'°'
+ if(marker){g.strokeStyle='#ffbb69';g.lineWidth=3;g.beginPath();g.arc(...marker,11,0,7);g.stroke()}
+}
+$('source').onchange=select
+for(let k of ['line','spot','valid'])$(k).onchange=draw
+$('zoom').onclick=()=>{scale=scale===1.5?2.45:1.5;$('zoom').textContent=scale===1.5?'Ampliar':'Ver tudo';draw()}
+$('byZ').onchange=$('z').oninput=render
+$('solo').onclick=()=>{
+ const on=document.querySelector('main').classList.toggle('alone')
+ $('solo').textContent=on?'Voltar ao 2D + 3D':'Só 3D'
+ $('cloud').focus({preventScroll:true});$('solo').scrollIntoView({block:'nearest'})
+}
+$('reset').onclick=()=>{tilt=yaw=0;zoom=2.3;render()}
+$('side').onclick=()=>{tilt=Math.PI/2;yaw=0;render()}
+$('bottom').onclick=()=>{tilt=Math.PI;yaw=0;render()}
+$('cloud').onkeydown=e=>{
+ if(!e.key.startsWith('Arrow'))return
+ e.preventDefault()
+ const step=Math.PI/36
+ tilt+=e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0
+ yaw+=e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0
+ render()
+}
+$('cloud').onpointerdown=e=>{drag=e;$('cloud').setPointerCapture(e.pointerId)}
+$('cloud').onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag.clientX)*.009;tilt+=(e.clientY-drag.clientY)*.012;drag=e;render()}
+$('cloud').onlostpointercapture=()=>drag=null
+$('cloud').onwheel=e=>{e.preventDefault();zoom=Math.max(.7,Math.min(5,zoom*Math.exp(-e.deltaY*.001)));render()}
+function applyLayer(){
+ const k=$('layer').value, layer=d.layers[k]
+ d.points=layer.points||d.original;d.count=d.points.length
+ $('download').href=layer.file
+ $('count').textContent=d.count.toLocaleString('pt-BR')+' posições · '+(100*d.count/d.total).toFixed(1).replace('.',',')+'% da área delimitada'
+ $('metric').textContent=k==='União exploratória'?'Aceita 1 mapa local':k.startsWith('Concordância')?'≥ 2 mapas · diferença ≤ 1,25 px':k.startsWith('Acordo')?'Tolerância de 1,25 px':'Escala relativa'
+ lookup();draw();render()
+}
+$('layer').onchange=()=>{
+ applyLayer()
+ const key=({'Azul · independente':'Azul · síntese','Verde · segunda série':'Verde · pontual 2','Verde · luz lateral':'Linhas · síntese'})[$('layer').value]||'Síntese · 24 direções'
+ if(d.views[key]){$('source').value=key;select()}
+}
+for(let [id,name] of [['synth','Síntese · 24 direções'],['center','Média central'],['dark','Anel · 6 px']]){
+ $(id).onclick=()=>{if(d.views[name]){$('source').value=name;select()}}
+}
+async function tick(){
+ if(loading)return;loading=true
+ try{
+ let j=await (await fetch('/status',{cache:'no-store'})).json()
+ $('run').textContent=j.job.running?j.job.stage+' · '+j.job.progress+'/'+j.job.total:'Câmera disponível'
+ let rev=await (await fetch('version.json',{cache:'no-store'})).json()
+ if(d?.version===rev)return
+ const data=await (await fetch('live.json',{cache:'no-store'})).json();d=data
+ const lastLayer=$('layer').value||'Concordância · 2 ou mais'
+ d.original=d.points
+ $('layer').replaceChildren(...Object.keys(d.layers).map(n=>new Option(n,n)))
+ if(d.layers[lastLayer])$('layer').value=lastLayer
+ let k=$('source').value||'Síntese · 24 direções';$('source').replaceChildren(...Object.keys(d.views).map(n=>new Option(n,n)));if(d.views[k])$('source').value=k
+ await select();applyLayer()
+ $('state').textContent='Atualizado às '+new Date(d.version).toLocaleTimeString('pt-BR')
+ $('loc').textContent='Câmera ('+d.target.x+', '+d.target.y+') · AMOLED ('+d.source.join(', ')+')'
+ $('count').textContent=d.count.toLocaleString('pt-BR')+' posições · '+(100*d.count/d.total).toFixed(1).replace('.',',')+'% da área delimitada'
+ $('method').textContent=d.method+' A segunda série verde exige concordância das três séries repetidas. O azul combina ao menos três dos quatro grupos azuis. A camada de acordo mantém o valor verde somente onde o azul difere em até 1,25 px. O mapa de luz lateral compara linhas horizontais e verticais com uma série verde de controle. Os canais são alinhados separadamente. A concordância usa a mediana de no mínimo dois dos quatro mapas de origem. A união também aceita áreas medidas em apenas um mapa. Ambas excluem divergências acima de 1,25 px e descartam pontos isolados. As máscaras compartilham referências e não constituem validação física.'
+ }catch(e){$('state').textContent='Aguardando servidor…';console.warn(e)}finally{loading=false}}
+function soloHash(){if(location.hash==='#3d'&&!document.querySelector('main').classList.contains('alone'))$('solo').click()}
+addEventListener('hashchange',soloHash)
+soloHash()
+tick();setInterval(tick,4000)
+// One rightward revolution in 20 s. Never catch up after dragging or hiding the tab.
+let spinning=true,spinFrame=0,lastSpin=0
+function animateSpin(now){
+ if(!spinning)return
+ if(drag||!(d?.points?.length))lastSpin=0
+ else if(!lastSpin)lastSpin=now
+ else if(now-lastSpin>=32){
+  yaw=(yaw+Math.min(now-lastSpin,100)*Math.PI/10000)%(2*Math.PI)
+  lastSpin=now
+  render()
+ }
+ spinFrame=requestAnimationFrame(animateSpin)
+}
+$('spin').onclick=()=>{
+ spinning=!spinning
+ $('spin').textContent=spinning?'Pausar giro':'Retomar giro'
+ cancelAnimationFrame(spinFrame)
+ lastSpin=0
+ if(spinning)spinFrame=requestAnimationFrame(animateSpin)
+}
+document.addEventListener('visibilitychange',()=>{lastSpin=0})
+spinFrame=requestAnimationFrame(animateSpin)
+</script></html>

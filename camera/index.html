@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microscópio · MD500</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1014;color:#edf4f6;font:15px system-ui;height:100dvh;display:flex;flex-direction:column}
+header,footer{display:flex;align-items:center;gap:12px;padding:14px 3vw;background:#151e25;flex-wrap:wrap}
+b{font-size:19px}small{color:#afc0cc;font:13px monospace}
+#state{margin-left:auto;color:#73e8c1}
+main{flex:1;min-height:0;overflow:auto;display:flex}
+#live{margin:auto;max-width:100%;max-height:100%;object-fit:contain}
+#live.large{max-width:none;max-height:none;flex:none}
+button{color:inherit;background:#25323d;border:1px solid #394955;border-radius:8px;font:inherit;padding:9px 16px;cursor:pointer}
+button:hover{filter:brightness(1.25)}
+#save{margin-left:auto;background:#73e8c1;color:#102522;font-weight:600}
+button:disabled{opacity:.5}
+</style><link rel="stylesheet" href="/lab.css">
+<header><b>Microscópio</b><small>AmScope MD500 · 2592 × 1944 · RGB</small><a id="latestMap" style="color:#76e7ca" hidden target="_blank">Histórico 2D / 3D</a><span id="state">Conectando…</span></header>
+<section><article><main><canvas id="live" width="2592" height="1944"></canvas><div id="marker" hidden></div></main>
+<div id="targetbar"><button id="ledFocus" style="background:#73e8c1;color:#102522">Ajustar brilho · LED comum</button><button id="light">Foco · AMOLED</button><span id="targetlabel">Clique na célula na imagem</span><label>ROI <select id="side"><option selected>64</option><option>128</option><option>256</option><option>512</option></select> px</label><button id="locate" disabled>Localizar no AMOLED</button><label title="Somente verde para todas as direções. Não inclui os padrões extras de cores e semicírculos."><input type="checkbox" id="greenOnly"> Só verde · 26 padrões</label><button id="scan3d" title="Localize o alvo no AMOLED primeiro. Varredura com ajuste de exposição por grupo." disabled>Varrer 3D · 38 padrões</button><a id="open3d" hidden target="_blank">Explorar resultado</a><button id="stopSearch" disabled>Parar busca</button><button id="resetTarget">Limpar</button></div><div class="strip"><button id="adjust">Autoajustar exposição</button><small id="meter" role="status"></small><label>Prévia <select id="boost" style="width:auto"><option value="auto">Auto · foco/pixel</option><option value="focus">Foco LED · cinza</option><option value="1">Original</option><option value="2">2×</option><option value="4">4×</option><option value="6">6×</option><option value="8">8×</option></select> <span id="boostValue"></span></label><canvas id="hist" width="180" height="45"></canvas><span id="counts"></span><small id="cam"></small></div>
+<footer><button id="pause" disabled>Pausar</button><button id="zoom">Ver em 100%</button><button id="full">Tela cheia</button><button id="save" disabled>Salvar PNG</button></footer></article>
+<aside>
+<div class="row"><b>AMOLED</b><small id="usb">USB…</small></div>
+<div class="row"><button id="off">Apagar</button><button id="on">Enviar à tela</button><label><input id="auto" type="checkbox">Direto</label></div>
+<div id="pixelColors">
+<strong>Cor do pixel</strong> <small id="pixelPosition"></small>
+<div class="row"><button disabled data-color="R">Vermelho</button><button disabled data-color="G">Verde</button><button disabled data-color="B">Azul</button><button disabled data-color="RGB">Branco</button></div>
+</div>
+<div id="physical"><canvas id="actual" width="466" height="466"></canvas><div><strong>AMOLED · enviado</strong><div id="actualText">Aguardando placa</div><small>Confirmação QSPI</small></div></div>
+<canvas id="map" width="466" height="466" tabindex="0"></canvas>
+<div id="msg">Prévia local</div>
+<small>Padrões · R, G e B iluminam a tela inteira</small><div class="row" id="quick"></div>
+<select id="kind"></select>
+<label class="row">Brilho <input type="range" min="0" max="255" value="105" id="level"><output id="out"></output></label>
+<div class="grid" id="coords"></div>
+<small>Arraste · setas para mover · roda para raio</small>
+<details><summary>Padrões e movimento</summary>
+<div class="grid" id="more"></div>
+<label>Máscara <input id="mask" value="101/010/101"></label>
+<div class="row"><button id="animate">Animar</button><button id="preset">Salvar como</button><select id="saved"><option>Carregar</option></select></div>
+</details>
+<details><summary>Geometria óptica · estimativa</summary>
+<div class="grid" id="geometry"></div><p id="model"></p>
+<small>+ centro físico · verde centro escolhido · tracejado limite de campo claro · fora dele, campo escuro teórico. Y cresce para baixo.</small></details>
+<div id="science"></div>
+</aside></section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="ledContrast" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%">
+  <feColorMatrix type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 1 0" result="red"/>
+  <feFlood flood-color="#eaeaea" result="pad"/>
+  <feComposite in="red" in2="pad" operator="over" result="padded"/>
+  <feGaussianBlur in="padded" stdDeviation="24" edgeMode="duplicate" result="background"/>
+  <feComposite in="red" in2="background" operator="arithmetic" k2="3.5" k3="-3" k4=".16" result="enhanced"/>
+  <feComposite in="enhanced" in2="SourceAlpha" operator="in"/>
+ </filter>
+</svg>
+<script>
+const $=s=>document.querySelector(s), canvas=$('canvas'), ctx=canvas.getContext('2d')
+let paused=false, last=0
+async function stream(){
+ while(true){
+  if(paused){await new Promise(r=>setTimeout(r,120));continue}
+  try{
+   const res=await fetch('/frame?'+last)
+   if(!res.ok) throw Error()
+   const img=await createImageBitmap(await res.blob())
+   if(!paused){
+    ctx.drawImage(img,0,0); if(window.measure) measure(img)
+    last=res.headers.get('X-Frame')
+    $('#state').textContent='● Ao vivo'
+    $('#pause').disabled=$('#save').disabled=false
+   }
+   img.close()
+  }catch{
+   if(!paused) $('#state').textContent='Sem sinal · reconectando…'
+   await new Promise(r=>setTimeout(r,1000))
+  }
+ }
+}
+$('#pause').onclick=()=>{
+ paused=!paused
+ $('#pause').textContent=paused?'Retomar':'Pausar'
+ $('#state').textContent=paused?'Pausado':'Conectando…'
+}
+$('#zoom').onclick=()=>{
+ const large=canvas.classList.toggle('large')
+ $('#zoom').textContent=large?'Ajustar à tela':'Ver em 100%'
+ if(large) canvas.scrollIntoView({block:'center',inline:'center'})
+}
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+document.onfullscreenchange=()=>$('#full').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia'
+$('#save').onclick=()=>canvas.toBlob(blob=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob)
+ a.download='MD500-'+Date.now()+'.png'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+})
+stream()
+</script>
+<script src="/lab.js"></script><script src="/science.js"></script></html>

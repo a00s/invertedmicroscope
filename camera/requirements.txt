@@ -1,0 +1,5 @@
+numpy
+Pillow
+pyserial
+scipy
+opencv-python-headless

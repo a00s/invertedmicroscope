@@ -1,0 +1,124 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MD500 · Microscopia multiangular</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px;max-width:1390px;background:#0a1016;color:#edf5fa;font:15px/1.5 system-ui}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,summary{color:#65dfc3;letter-spacing:.08em}h1{font-size:clamp(22px,3vw,34px);font-weight:550;margin:4px 0}p{color:#b4c6d3;margin:10px 0}strong{color:#ffcb86}
+section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}article,details{padding:16px;border:1px solid #293844;background:#101b25;border-radius:14px;min-width:0}button,select{background:#1e3040;color:white;border:1px solid #395164;border-radius:7px;padding:8px;cursor:pointer;font:inherit;max-width:100%}button:hover,button.on{color:#73efcf;border-color:#73efcf}canvas,img{width:100%;display:block;background:#050a0e;border-radius:6px;aspect-ratio:1;margin:12px auto;object-fit:contain;max-height:58vh}canvas{touch-action:none;cursor:grab;max-width:58vh}input{accent-color:#69e8c5;min-width:0;flex:1}a{color:#86e9db}label{font-size:13px;color:#bed3df}.note{border-left:3px solid #ffbc65;padding:5px 15px;background:#221f1c}details{margin-top:12px}summary{cursor:pointer}#caption{font-size:13px}#legend{width:110px;height:7px;background:linear-gradient(90deg,#547fff,#74eac8,#ffc676);border-radius:8px}
+@media(max-width:800px){section{grid-template-columns:1fr}body{padding:12px}}
+</style>
+<header><div><small>AMSCOPE MD500　/　10× · NA 0,25</small><h1>Microscopia multiangular</h1></div><div id="setup"></div></header>
+<p class="note"><strong id="valid"></strong> A terceira coordenada é o deslocamento aparente em pixels da câmera. A profundidade, o sentido de Z e o índice de refração ainda não estão calibrados.</p>
+<section><article>
+<div class="row"><b>Imagem da amostra</b><select id="view"></select></div>
+<div style="position:relative;width:min(100%,58vh);margin:auto">
+<img id="photo" alt="Imagem experimental da amostra">
+<svg id="boundary" viewBox="0 0 512 512" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><path id="trace" fill="none" stroke="#44ffba" stroke-width="2" stroke-dasharray="7 4"/></svg></div>
+<div class="row"><button id="avg">Média central</button><button id="pairX">Luz oposta X</button><button id="pairY">Luz oposta Y</button><label id="outlineChoice"><input type="checkbox" id="outline" checked> Contorno estimado</label></div>
+<p id="interpretation"></p>
+<div class="row"><button id="sweep">Percorrer ângulos</button><button id="refocus">Foco virtual</button><button id="base">Central</button></div>
+<div class="row" style="margin-top:12px"><label for="plane">Deslocamento</label><input id="plane" type="range" min="-18" max="18" value="8"><output id="value">+8 px</output></div>
+<p id="saturation" style="color:#ffbe72"></p><p id="caption"></p>
+</article><article>
+<div class="row"><b>Nuvem 3D de disparidade</b><button id="spin" type="button">Pausar giro</button><button id="reset">De frente</button><button id="angle">Inclinar</button></div>
+<canvas id="cloud" width="800" height="800"></canvas>
+<div class="row"><span>−16</span><div id="legend"></div><span>+16 px</span></div>
+<div class="row" style="margin-top:12px"><label>Escala de disparidade</label><input id="scale" type="range" min="1" max="35" value="28"><label><input id="slice" type="checkbox"> Só plano ±1</label></div>
+<p>Arraste para girar e use a roda para ampliar. Áreas sem correspondência ficam vazias.</p>
+</article></section>
+<details open><summary>Qualidade e interpretação</summary><p id="stats"></p><p>O foco virtual soma 16 imagens de iluminação oblíqua após normalização local e deslocamentos calculados. O controle percorre hipóteses de alinhamento. As imagens dos padrões têm contraste ajustado separadamente. Os nomes dos lados se referem à tela, com Y para baixo.</p><p>A nuvem mostra correspondências locais entre direções opostas. Exigimos concordância entre dois raios e repetições, além de estabilidade nas referências centrais. Sombras, espalhamento e movimentos residuais ainda podem imitar paralaxe. Os pontos não delimitam superfícies nem estruturas internas.</p><p id="id"></p></details>
+<details><summary>Base científica</summary><p><a href="https://escholarship.org/uc/item/6649b422">Tian, Wang e Waller</a> demonstraram refocalização angular e contraste de fase diferencial com iluminação programável. Aqui usamos deslocamentos empíricos.</p><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5119594/">Bian e colaboradores</a> estudaram correção de movimento em pticografia. Nesta análise corrigimos apenas a translação comum e rejeitamos regiões instáveis.</p><p><a href="https://arxiv.org/abs/1904.06004">Tomografia por iluminação anular</a> requer modelo de transferência e ângulos conhecidos. A imagem de anel isolada serve para comparar contraste.</p></details>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id),R=data.report
+$('setup').textContent=(data.roi.green_only?'Verde · ':'RGB · ')+[...new Set(Object.values(data.exposures))].join(' / ')+' ms · ganho '+data.setup.gain+' · '+data.roi.width+' × '+data.roi.height+' px'
+if(R.failure){
+ document.querySelector('.note').textContent='Somente imagens 2D · '+R.failure+'. Não foi possível validar a estrutura 3D.'
+ document.querySelector('section article:last-child').style.display='none'
+ document.querySelector('section').style.display='block'
+ document.querySelector('section').style.maxWidth='760px'
+ $('refocus').hidden=true
+ $('plane').parentElement.style.display='none'
+ $('stats').textContent='Imagens com fundo descontado e contraste ajustado. A ordem angular segue o painel. A amostra pode ter se deslocado entre capturas.'
+ $('stats').nextElementSibling.hidden=true
+
+}else{
+$('valid').textContent=(100*R.coverage).toFixed(2)+'% do recorte passou pelo filtro local. '
+$('stats').textContent=R.accepted+' de '+R.features+' pontos de referência passaram pelo teste de rastreamento independente. Deriva global até o último quadro central de '+Math.hypot(...R.drift.end).toFixed(2)+' px. Erro mediano nas direções repetidas de '+R.repeat_error_px.toFixed(2)+' px.'+(!R.accepted?' Referências insuficientes para validar esta série.':'')
+}
+$('id').textContent='Experimento '+data.id+' · AMOLED ('+data.roi.cx+', '+data.roi.cy+')'
+const names={average:'Média central',pairX:'Luz oposta X',pairY:'Luz oposta Y',center:'Centro inicial',center4:'Centro após raio 4',center2:'Centro após raio 2',end:'Centro final',ring:'Anel',left:'Metade esquerda',right:'Metade direita',top:'Metade superior',bottom:'Metade inferior',white:'Branco',red:'Vermelho',green:'Verde',blue:'Azul',cyan:'Ciano',magenta:'Magenta',yellow:'Amarelo',horizontal:'Diferença X',vertical:'Diferença Y',magnitude:'Magnitude diferencial'}
+if(data.clipped?.length)$('saturation').textContent='Pelo menos 1% do recorte perto da saturação em algum canal (≥250) em '+data.clipped.map(k=>names[k]||k).join(', ')+'. Evite interpretar detalhes nessas imagens e nas diferenças que as utilizam.'
+for(let k in data.imgs)$('view').add(new Option(names[k]||'Fonte a '+Number(k.slice(1))*45+'°',k))
+if(!R.failure)$('view').add(new Option('Foco virtual','focus'))
+let timer,j=0
+$('outlineChoice').hidden=!data.outline
+if(data.outline){
+ $('trace').setAttribute('d',data.outline.path)
+ $('interpretation').textContent='Traçado manual aproximado da estrutura central. As diferenças internas podem incluir halos e sombras. Não há identificação de núcleo ou organelas nem medida de profundidade.'
+}
+function toggleTrace(){
+ $('boundary').style.display=data.outline&&$('outline').checked&&['average','center','pairX','pairY'].includes($('view').value)?'block':'none'
+}
+$('outline').onchange=toggleTrace
+for(const [id,key] of [['avg','average'],['pairX','pairX'],['pairY','pairY']])$(id).onclick=()=>{stop();show(key)}
+function show(k){
+ $('view').value=k;toggleTrace()
+ const ms=data.exposures[/^p[0-7]$/.test(k)?'p4_'+k[1]:k]
+ $('photo').src=k==='focus'?data.planes[18+Number($('plane').value)]:data.imgs[k]
+ $('caption').textContent=k==='focus'?'Soma refocalizada com contraste local. A escala indica deslocamento para raio 4 do AMOLED.':k==='horizontal'||k==='vertical'?'Contraste diferencial normalizado. Azul negativo, laranja positivo, preto inválido.':'Contraste ajustado para visualização. A cor e a intensidade não são medidas radiométricas.'
+ if(k==='average')$('caption').textContent='Média de quatro referências centrais com fundo descontado, suavização e contraste ajustado.'
+ if(k==='pairX'||k==='pairY')$('caption').textContent='Diferença normalizada entre duas iluminações opostas a 2 pixels do centro. As regiões claras e escuras indicam mudança de contraste com a direção da luz. Não representam altura.'
+ if(ms)$('caption').textContent=ms+' ms · '+$('caption').textContent
+}
+function stop(){clearInterval(timer);timer=null;$('sweep').textContent='Percorrer ângulos'}
+$('view').onchange=e=>{stop();show(e.target.value)}
+$('base').onclick=()=>{stop();show('center')}
+$('sweep').onclick=()=>{if(timer)return stop();$('sweep').textContent='Pausar';show('p0');j=1;timer=setInterval(()=>show('p'+(j++%8)),500)}
+$('refocus').onclick=()=>{stop();show('focus')}
+$('plane').oninput=e=>{stop();$('value').textContent=e.target.value+' px';show('focus');draw()}
+show(data.outline?'average':'center')
+const c=$('cloud'),g=c.getContext('2d')
+let yaw=-.38,pitch=.47,zoom=1,drag=null
+function draw(){
+ const a=Math.cos(yaw),b=Math.sin(yaw),u=Math.cos(pitch),v=Math.sin(pitch),m=zoom*1.25,zs=Number($('scale').value)
+ g.fillStyle='#070e15';g.fillRect(0,0,800,800)
+ let n=0
+ for(let [x,y,z] of data.points){
+  if($('slice').checked&&Math.abs(z-Number($('plane').value))>1)continue
+  x-=256;y-=256;n++
+  let X=400+m*(a*x+b*z*zs),Y=400+m*(u*y+v*(b*x-a*z*zs))
+  g.fillStyle='hsl('+(141-6.5*z)+' 84% 66%)'
+  g.fillRect(X,Y,Math.max(2,m*1.45),Math.max(2,m*1.45))
+ }
+ g.fillStyle='#d3e4ee';g.font='20px system-ui';g.fillText(n+' pontos · '+zoom.toFixed(1)+'×',20,36)
+}
+draw()
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
+c.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.009;pitch-=(e.clientY-drag[1])*.012;drag=[e.clientX,e.clientY];draw()}
+c.onlostpointercapture=()=>drag=null
+c.onwheel=e=>{e.preventDefault();zoom=Math.max(.5,Math.min(4,zoom*Math.exp(-e.deltaY*.001)));draw()}
+$('reset').onclick=()=>{yaw=pitch=0;zoom=1;draw()}
+$('angle').onclick=()=>{yaw=-.38;pitch=.47;zoom=1;draw()}
+for(let id of ['scale','slice'])$(id).oninput=draw
+// One rightward revolution in 20 s. Never catch up after dragging or hiding the tab.
+let spinning=true,spinFrame=0,lastSpin=0
+function animateSpin(now){
+ if(!spinning)return
+ if(drag||!(data.points.length))lastSpin=0
+ else if(!lastSpin)lastSpin=now
+ else if(now-lastSpin>=32){
+  yaw=(yaw+Math.min(now-lastSpin,100)*Math.PI/10000)%(2*Math.PI)
+  lastSpin=now
+  draw()
+ }
+ spinFrame=requestAnimationFrame(animateSpin)
+}
+$('spin').onclick=()=>{
+ spinning=!spinning
+ $('spin').textContent=spinning?'Pausar giro':'Retomar giro'
+ cancelAnimationFrame(spinFrame)
+ lastSpin=0
+ if(spinning)spinFrame=requestAnimationFrame(animateSpin)
+}
+document.addEventListener('visibilitychange',()=>{lastSpin=0})
+if(!R.failure&&data.points.length)spinFrame=requestAnimationFrame(animateSpin)
+</script></html>
