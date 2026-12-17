@@ -107,8 +107,19 @@ async function start() {
     const ledOffsets={led:0,ledlens:10,ledseat:21,ledcontacts:31,ledchip:43,ledcap:64,ledscrews:78};
     for (const group of Object.keys(ledOffsets)) delta[group]=[0,0,a.led-406];
     const tubeOK = a.camera >= -39 && a.camera <= -20;
+    const separation=Number($('split').value)/100;
+    $('splitValue').textContent=$('split').value+'%';
     for (const {mesh,spec} of objects) {
       mesh.position.set(...spec.position.map((p,i)=>p+delta[spec.group][i]));
+      if(mode==='split'){
+        mesh.visible=!!spec.split && (spec.visibility!=='ferragens'||$('hardware').checked);
+        if(mesh.visible){
+          const t=spec.visibility==='ferragens'?Math.min(1,separation*2):Math.max(0,(separation-.35)/.65);
+          mesh.position.x+=spec.split[0]*t;
+          mesh.position.y+=spec.split[1]*t;
+        }
+        continue;
+      }
       const isLed=Object.hasOwn(ledOffsets,spec.group);
       const isLower=['lowerbase','lowerknob','lente1'].includes(spec.group);
       const isDia=['dia','diadisc'].includes(spec.group);
@@ -151,18 +162,24 @@ async function start() {
   function changeView(next,pos,target) {
     mode=next;
     host.dataset.mode=next;
+    $('splitPanel').hidden=next!=='split';
+    $('explodeFocus').setAttribute('aria-pressed',String(next==='split'));
+    if(selected) selected.material.emissive.set(0);
+    selected=null;
     $('ray-plot').hidden=next!=='light';
     $('simulation').hidden=next!=='light';
     $('lightDetail').setAttribute('aria-pressed',String(next==='light'));
     $('part').textContent='';
-    $('viewhint').textContent=next==='focus'?'Use os controles de ¼ de volta e veja a objetiva e a câmera subirem juntas.'
+    $('viewhint').textContent=next==='split'?'Laranja · sapata   /   Roxo · grampos   /   Prata · carrinho e ferragens. Clique para identificar.'
+      :next==='focus'?'Use os controles de ¼ de volta e veja a objetiva e a câmera subirem juntas.'
       :next==='camera'?'Marque Retirar câmera para ver a forquilha sair pela frente e a câmera por baixo.'
       :next==='led'?'O novo braço inferior recebe a lente. O cartucho e a presilha do LED ficam por cima.'
       :next==='light'?'Raios em amarelo · cruzes indicam raios bloqueados.'
       :next==='lower'?'Use o controle Manípulo da lente inferior para subir ou baixar a lente.'
       :next==='dia'?'Gire o disco pela borda até o próximo clique. O número junto à lingueta indica a abertura no eixo.'
       :'Arraste para girar · role para aproximar · clique numa peça para identificá-la';
-    $('detail-note').textContent=next==='focus'?'A roda gira no berço fixo à torre. O M5 e a sapata sobem com a objetiva e a câmera.'
+    $('detail-note').textContent=next==='split'?'Os quatro M4 passam pela sapata e pelos grampos. As abas roxas seguram o carrinho por trás. O carrinho permanece no trilho. Vista esquemática sem a base e a objetiva.'
+      :next==='focus'?'A roda gira no berço fixo à torre. O M5 e a sapata sobem com a objetiva e a câmera.'
       :next==='camera'?'Pressione a lingueta e puxe a forquilha. Ao recolocar, empurre a câmera até o batente e deslize a forquilha até travar. Os apoios azuis são flexíveis.'
       :next==='led'?'Os dois M4 unem o novo porta-lente ao cartucho e à presilha do LED.'
       :next==='light'?'Ajuste as alturas e alterne a terceira lente. A lente junto ao LED sobe e desce com o conjunto.'
@@ -199,6 +216,15 @@ async function start() {
     const z=Number(fields.low.input.value);
     changeView('lower',[147,-140,z+101],[16,23,z]);
   };
+  $('explodeFocus').onclick=()=>{
+    $('metal').checked=$('hardware').checked=true;
+    $('split').value=100;
+    changeView('split',[153,-57,334],[0,38,245]);
+  };
+  $('split').oninput=adjust;
+  $('join').onclick=()=>{ $('split').value=0; adjust(); };
+  $('apart').onclick=()=>{ $('split').value=100; adjust(); };
+  $('metal').onchange=()=>{ if(mode==='split') $('focusDetail').click(); };
   $('focusDetail').onclick = () => {
     const z=224;
     changeView('focus',[122,-93,z+63],[0,36,z+15]);
@@ -214,7 +240,7 @@ async function start() {
   }
   $('reset').onclick=()=>{
     for (const {input} of Object.values(fields)) input.value=input.defaultValue;
-    for (const id of ['shroud','usb','hardware','diaphragm']) $(id).checked=true;
+    for (const id of ['metal','shroud','usb','hardware','diaphragm']) $(id).checked=true;
     $('lens2').checked=false;
     $('aperture').value='4';
     $('detach').checked=false;

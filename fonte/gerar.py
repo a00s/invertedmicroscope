@@ -632,6 +632,9 @@ def hardware():
                 nut(4,7,3.2,group,(x,seat,z),(-90,0,0))
     for item in items[start:]:
         item['guide']='metal'
+        if item['group']=='obj':
+            x,y,_=item['position']
+            item['split']=[0,-54,0] if y<50 else [0,34,0]
     lead = combine([cyl(4.95,-50,-2.5),m.Manifold.cylinder(2.8,2.4,4.7,circular_segments=72).translate((0,0,-2.8))])
     show(lead,'M5 × 50 escareado · fuso de ajuste fino','obj',(0,FOCUS_SCREW_Y,244.5))
     nut(5,8,3.9,'obj',(0,FOCUS_SCREW_Y,239.5),(180,0,0))
@@ -652,6 +655,10 @@ def write_view(assembly,bundle):
             moving = p.solid is front or 'Grampo' in p.name
             data.append(dict(representation(p.solid,p.name,'obj' if moving else 'objbase',
                                             p.shift,amber if moving else teal),guide='metal'))
+            if moving:
+                data[-1]['split']=[0,-28,0] if p.solid is front else [(-19 if p.name.endswith('1') else 19),8,0]
+                if p.solid is not front:
+                    data[-1]['color']='#b58bea'
             continue
         solid = p.solid
         if solid is dia_arm:
@@ -664,7 +671,8 @@ def write_view(assembly,bundle):
     track=box(-3.48,3.48,51.21,56,222.2,276.99)
     block=box(-8.5,8.5,face,rear,zc-11.165,zc+11.165)-box(-4,4,51.21,56,230,270)
     for solid,label,group in [(track,'Trilho LWL7B','objbase'),(block,'Carrinho LWL7B','obj')]:
-        data.append(dict(representation(solid,label,group,(0,0,0),'#cad4de'),guide='metal'))
+        data.append(dict(representation(solid,label,group,(0,0,0),'#cad4de' if group=='obj' else '#718999'),
+                         guide='metal',split=[0,0,0]))
     # As molas já comprimidas aparecem na montagem, na altura do batente.
     compressed_pad = cut(box(-3.1,3.1,-4.05,4.05,0,1.7),
                          box(-3.5,3.5,-3.18,3.18,.43,1.16))

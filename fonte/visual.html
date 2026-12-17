@@ -17,6 +17,9 @@ button{color:var(--ink);background:#203134;border:1px solid #546b6e;border-radiu
 .fine-actions{display:flex;gap:6px;margin:6px 0 11px}.fine-actions button{padding:5px 8px}#part{font-weight:680;min-height:1.4em}h2{font-size:14px;color:var(--accent);margin:14px 0 8px}h2:first-child{margin-top:0}
 .row{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 6px;margin:6px 0;font-size:13px}.row output{font-variant-numeric:tabular-nums;color:#c3dfda}.row input{grid-column:span 2;width:100%;margin:2px 0}.check{display:flex;align-items:center;gap:6px;font-size:13px;margin:5px 0}input{accent-color:#80c8b7}select{color:inherit;background:#203134;border:1px solid #546b6e;border-radius:4px;padding:3px 6px}p{font-size:12px;color:var(--muted);margin:10px 0;line-height:1.55}.warn{color:#ffd289}
 @media(max-width:760px){header{padding:12px 14px}main{display:block}#viewer{height:60vh;min-height:390px}aside{max-height:none;border-left:0;border-top:1px solid var(--line)}}
+#splitPanel{position:absolute;bottom:72px;left:15px;width:min(280px,90%);padding:4px 12px 10px;background:#132123eb;border:1px solid #546b6e;border-radius:10px}
+#explodeFocus[aria-pressed=true]{background:#98dfcf;color:#132123}
+@media(max-width:760px){#viewer[data-mode=split]{min-height:650px}}
 </style>
 </head>
 <body>
@@ -24,7 +27,12 @@ button{color:var(--ink);background:#203134;border:1px solid #546b6e;border-radiu
 <main>
 <section id="viewer" aria-label="Montagem interativa em 3D">
  <div id="ray-plot" hidden><canvas id="rays" role="img" aria-label="Corte lateral com o traçado de raios entre o LED e a amostra"></canvas></div>
- <div class="toolbar"><button id="iso">Perspectiva</button><button id="front">Frente</button><button id="back">Traseira</button><button id="focusDetail">Detalhe do foco</button><button id="cameraDetail">Encaixe da câmera</button><button id="ledDetail">LED desmontado</button><button id="diaDetail">Diafragma</button><button id="lowerDetail">Lente inferior</button><button id="lightDetail" aria-pressed="false">Simular luz</button><button id="reset">Restaurar ajustes</button></div>
+ <div class="toolbar"><button id="iso">Perspectiva</button><button id="front">Frente</button><button id="back">Traseira</button><button id="focusDetail">Detalhe do foco</button><button id="explodeFocus" aria-pressed="false">Desmontar carrinho</button><button id="cameraDetail">Encaixe da câmera</button><button id="ledDetail">LED desmontado</button><button id="diaDetail">Diafragma</button><button id="lowerDetail">Lente inferior</button><button id="lightDetail" aria-pressed="false">Simular luz</button><button id="reset">Restaurar ajustes</button></div>
+ <div id="splitPanel" hidden>
+   <div class="row"><label for="split">Separação das peças</label><output id="splitValue" for="split"></output>
+   <input type="range" min="0" max="100" value="100" id="split"></div>
+   <button id="join">Montar</button> <button id="apart">Separar</button>
+ </div>
  <div id="explain"><div id="part" aria-live="polite"></div><div id="viewhint">Arraste para girar · role para aproximar · clique numa peça para identificá-la</div></div>
 </section>
 <aside aria-label="Ajustes mecânicos">

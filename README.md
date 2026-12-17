@@ -45,7 +45,7 @@ The [3MF project](Microscopio_K1C.3mf) contains **45 printable pieces on twelve 
 
 Measured assembly height is 7.97 mm. Each rear lip is 1.02 mm thick with 0.45 mm clearance to the base. Deburr and check for rubbing before loading.
 
-Download the [offline viewer](Microscopio_3D.html) and select **Detalhe do foco**. Uncheck **Guia metálica LWL7B** to compare with the printed guide in the original assembly illustrations. The metal rail and block use simplified geometry. For an existing microscope print only plate 12. Check shoe supports in the slicer. Supply eight extra M4 × 16 screws and nuts.
+Download the [offline viewer](Microscopio_3D.html) and select **Detalhe do foco**. Select **Desmontar carrinho** and drag the slider to see how the purple clamps secure the orange shoe. Uncheck **Guia metálica LWL7B** to compare with the printed guide in the original assembly illustrations. The metal rail and block use simplified geometry. For an existing microscope print only plate 12. Check shoe supports in the slicer. Supply eight extra M4 × 16 screws and nuts.
 
 1. Support the optics. Detach the RMS holder at its two screws and remove the tower guide. Keep the M5 hardware, wheel and tower screws. Seat the two tower nuts below the new rail bed.
 2. Center the block on its rail. Seat its four-hole face in the shoe. Fit the side clamps behind the metal edges with nuts facing the tower. With the RMS holder still off, install two M4 × 16 screws from the front per clamp (11 mm apart). Tighten gradually in a cross pattern just until play disappears. Avoid bending the thin lips. Check clearance behind the lips.
