@@ -1,7 +1,7 @@
 const format = value => value.toLocaleString('pt-BR', {maximumFractionDigits: 1});
 
 export function traceLight(config) {
-  const {led, low, lowerFine, high, dia, focal, focalThird, lens3, aperture} = config;
+  const {led, low, lowerFine, high, dia, focal, focalThird, lens3, aperture, darkfield} = config;
   const source = led + 7.62;
   const sample = 291.25;
   const planes = [
@@ -10,7 +10,10 @@ export function traceLight(config) {
     {z: low + lowerFine + 5.145, radius: 12.47, focal, name: 'Lente inferior'},
   ];
   if (lens3) planes.push({z: high + 5.145, radius: 12.47, focal: focalThird, name: 'Terceira lente'});
-  if (aperture) planes.push({z: dia + 9.875, radius: aperture / 2, name: 'Diafragma'});
+  if (aperture) planes.push({
+    z: dia - (darkfield ? .85 : .55), radius: aperture / 2,
+    innerRadius: darkfield ? 3.5 : 0, name: darkfield ? 'Máscara de campo escuro' : 'Diafragma'
+  });
   const invalid = planes.some(plane => plane.z >= source || plane.z <= sample);
   const stack = planes.filter(plane => plane.z < source && plane.z > sample)
     .sort((a, b) => b.z - a.z);
@@ -24,7 +27,7 @@ export function traceLight(config) {
       x += slope * (z - plane.z);
       z = plane.z;
       points.push([x, z]);
-      if (Math.abs(x) > plane.radius) return {points, reached: false};
+      if (Math.abs(x) > plane.radius || Math.abs(x) < (plane.innerRadius ?? 0)) return {points, reached: false};
       if (plane.focal) slope -= x / plane.focal;
     }
     return {points, reached: true};
@@ -92,13 +95,14 @@ export function drawLight(canvas, config) {
   const compact = width < 550;
   const labels = [{name: 'LED', z: source}];
   line(center - 2*sx, top, center + 2*sx, top, '#ffe283', 4);
-  for (const {name, z, radius, focal} of planes) {
+  for (const {name, z, radius, focal, innerRadius} of planes) {
     const row = y(z);
     if (focal) {
       line(center - radius*sx, row, center + radius*sx, row, '#99d9c8', 3);
     } else if (Number.isFinite(radius)) {
       line(center - 19*sx, row, center - radius*sx, row, '#adbfc0', 3);
       line(center + radius*sx, row, center + 19*sx, row, '#adbfc0', 3);
+      if (innerRadius) line(center - innerRadius*sx, row, center + innerRadius*sx, row, '#adbfc0', 3);
     } else {
       line(55, row, width - 18, row, '#d6e0e0', 2);
     }

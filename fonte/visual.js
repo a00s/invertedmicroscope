@@ -116,11 +116,11 @@ async function start() {
       const angle = spec.angle + (spec.group==='usb' ? a.yaw : 0) +
         (spec.group==='wheel' ? -a.fine*360/.8 : 0) +
         (spec.group==='lowerknob' ? a.lowerFine*360/.7 : 0) +
-        (spec.group==='diadisc' ? -60*Number($('aperture').value) : 0);
+        (spec.group==='diadisc' ? 60*Number($('aperture').value) : 0);
       mesh.rotation.z = THREE.MathUtils.degToRad(angle);
       const focusPart=['obj','objbase','wheel','camera','camunit','camfork','usb'].includes(spec.group) ;
       const cameraPart=['camera','camunit','camfork','usb'].includes(spec.group) && spec.visibility!=='tubo';
-      mesh.visible=spec.visibility!=='somente-mesa'&&(spec.visibility!=='segunda'||lens2)&&(spec.visibility!=='tubo'||($('shroud').checked&&tubeOK))
+      mesh.visible=(!spec.guide || spec.guide===($('metal').checked?'metal':'printed')) && spec.visibility!=='somente-mesa'&&(spec.visibility!=='segunda'||lens2)&&(spec.visibility!=='tubo'||($('shroud').checked&&tubeOK))
         &&(spec.group!=='lente2'||lens2)&&(spec.visibility!=='ferragens'||$('hardware').checked)
         &&(spec.group!=='usb'||($('usb').checked&&!detached))
         &&(mode==='all'||(mode==='focus'&&focusPart)||(mode==='led'&&isLed)||(mode==='dia'&&isDia)||(mode==='camera'&&cameraPart)||(mode==='lower'&&isLower))
@@ -134,7 +134,9 @@ async function start() {
     if (mode==='all' && $('shroud').checked&&!tubeOK) notices.push('Tubo recolhido da vista. Este vão excede o curso do encaixe telescópico.');
     if (mode==='light') {
       $('light-result').textContent=drawLight($('rays'), {
-        ...a, lens3:lens2, aperture:$('diaphragm').checked ? [3,5,7,10,14,18][Number($('aperture').value)] : 0
+        ...a, lens3:lens2,
+        aperture:$('diaphragm').checked ? [9,1,2,3,5,9][Number($('aperture').value)] : 0,
+        darkfield:$('aperture').value==='0'
       });
     }
     const shoulderGap = 50.5-a.camera;
@@ -199,10 +201,10 @@ async function start() {
   };
   $('focusDetail').onclick = () => {
     const z=224;
-    changeView('focus',[235,-295,z+94],[0,28,z]);
+    changeView('focus',[122,-93,z+63],[0,36,z+15]);
   };
   for (const field of Object.values(fields)) field.input.addEventListener('input',adjust);
-  for (const id of ['lens2','shroud','usb','hardware','diaphragm','aperture','detach']) $(id).addEventListener('change',adjust);
+  for (const id of ['metal','lens2','shroud','usb','hardware','diaphragm','aperture','detach']) $(id).addEventListener('change',adjust);
   for (const [id,step] of [['focusDown',-.2],['focusUp',.2]]) {
     $(id).onclick=()=> {
       const field=fields.fine.input;

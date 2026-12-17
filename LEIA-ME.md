@@ -26,8 +26,23 @@ Use PLA preto fosco nos tubos. Um pequeno recorte de TPU pode servir como calço
 | 8 | Guia da torre, sapata e porta-objetiva RMS |
 | 9 | Forquilha curta da MD500 |
 | 10 | Duas pontes longas da MD500 e dois tubos escuros telescópicos |
+| 11 | Disco do diafragma com campo escuro e cinco aberturas |
+| 12 | Adaptação opcional LWL7B de 55 mm · sete peças em PLA, camada de 0,12 mm |
 
-Use PLA nas mesas 1 a 6 e 8 a 10, e TPU na mesa 7. As mesas 4 e 8 a 10 usam camadas de 0,12 mm. Para trocar apenas a forquilha, imprima a **mesa 9**. A peça avança 6 mm a menos na frente e encaixa nas guias atuais. Na mesa 8, as linhas de camada dos flancos da guia e da sapata seguem o movimento do carro. O porta-objetiva está com o eixo RMS na vertical para preservar a circularidade.
+### Foco com guia metálica (mesa 12)
+
+Altura montada de 7,97 mm. Cada aba traseira tem 1,02 mm e deixa 0,45 mm até a base. Retire rebarbas e confira se a aba não raspa antes de aplicar carga.
+
+No [visualizador](Microscopio_3D.html), clique em **Detalhe do foco**. A guia metálica aparece por padrão. Desmarque **Guia metálica LWL7B** para comparar com a guia impressa das fotos originais. O trilho e o carrinho são representações simplificadas. Para adaptar o conjunto montado, imprima só a mesa 12. Confira os suportes da sapata no fatiador. Reserve mais **oito M4 × 16 e oito porcas**. O trilho e o carrinho ficam presos por fora.
+
+1. Apoie a câmera e a objetiva. Solte os dois M4 da junta do porta-objetiva e os dois M4 × 20 da coluna. Guarde roda, fuso e porcas. Coloque as duas porcas da coluna na frente da base nova, abaixo da superfície do trilho.
+2. Na bancada, mantenha o carrinho no centro. Encaixe a face de quatro furos na sapata. Prenda os dois grampos pelas laterais com as abas atrás do metal e as porcas voltadas para a coluna. Com o porta-objetiva ainda fora, use dois M4 × 16 pela frente de cada lado (11 mm entre centros). Aperte os quatro em cruz, aos poucos, só até eliminar a folga. Não force as abas finas. Verifique se as abas passam livres entre o carrinho e a base.
+3. Monte o M5 escareado e a contraporca na sapata. Insira a roda no berço, sextavado para cima. Comece a rosquear o fuso com o trilho ainda livre. Retire um tampão laranja por vez, sem deixar o carrinho escapar. Assente o trilho sobre o berço e instale as pontes com dois M4 × 16 cada e porcas por trás. A ponte com ressalto fecha o topo. Aperte alternadamente, sem curvar o trilho.
+4. Prenda a base com o calço atrás da coluna, entre o rasgo e as cabeças dos M4 × 20. Confira se as pontas não empurram o trilho. Teste 6 mm pela roda sem carga, sem forçar os limites. Se houver atrito ou folga, pare. Reinstale o porta-objetiva pelos dois M4 × 16 originais e confira o alinhamento sem lâmina.
+
+### Montagem padrão
+
+Use PLA nas mesas 1 a 6 e 8 a 11, e TPU na mesa 7. As mesas 4 e 8 a 11 usam camadas de 0,12 mm. Para trocar apenas a forquilha, imprima a **mesa 9**. A peça avança 6 mm a menos na frente e encaixa nas guias atuais. Na mesa 8, as linhas de camada dos flancos da guia e da sapata seguem o movimento do carro. O porta-objetiva está com o eixo RMS na vertical para preservar a circularidade.
 
 Para o microscópio já montado, selecione o que precisa trocar:
 
@@ -86,9 +101,11 @@ No HTML, **LED desmontado** mostra a ordem de montagem. Em **Simular luz**, vari
 
 ## Diafragma de iluminação
 
-O disco gira manualmente e oferece aberturas de **3, 5, 7, 10, 14 e 18 mm**. Gire o disco pela borda até sentir o clique. Leia o diâmetro gravado junto à lingueta dianteira. Cada clique centraliza um furo na passagem circular do braço. Use PLA preto fosco para reduzir reflexos. Monte o braço no rasgo da iluminação por meio de um M4×20 e do manípulo traseiro. No eixo do disco, use um M4×16, arruela fina e porca M4. Ajuste o aperto até o disco girar com os dedos. A lingueta impressa segura a posição entre os cliques.
+O disco gira manualmente e oferece aberturas de **1, 2, 3, 5 e 9 mm**. Gire o disco pela borda até sentir o clique. Leia o diâmetro gravado junto à lingueta dianteira. Cada clique centraliza um furo na passagem circular do braço. Use PLA preto fosco para reduzir reflexos. Monte o braço no rasgo da iluminação por meio de um M4×20 e do manípulo traseiro. No eixo do disco, use um M4×16, arruela fina e porca M4. Ajuste o aperto até o disco girar com os dedos. A lingueta impressa segura a posição entre os cliques.
 
-Comece com o diafragma entre a lente inferior e a amostra, perto de z=307 mm, e uma abertura de 14 mm. Deixe espaço vertical entre os braços. Gire para outras aberturas observando o campo iluminado. No HTML, **Diafragma** aproxima a montagem e a lista **Abertura** gira o disco para a posição escolhida.
+**Mesa 11.** Imprima apenas o disco em PLA preto fosco. Vire o braço existente para deixar a trava embaixo. Monte o disco por baixo com as marcas para baixo e reaproveite o parafuso M4 × 16, a arruela e a porca. O traço identifica a posição experimental de campo escuro Ø9/7 mm. A máscara central tem 1,2 mm e a abertura é chanfrada. Confira a folga com a lâmina e teste o contraste com a objetiva instalada.
+
+Comece com o diafragma entre a lente inferior e a amostra, perto de z=307 mm, e uma abertura de 5 mm. Deixe espaço vertical entre os braços. Gire para outras aberturas observando o campo iluminado. No HTML, **Diafragma** aproxima a montagem e a lista **Abertura** gira o disco para a posição escolhida.
 
 ## Primeiro teste óptico
 

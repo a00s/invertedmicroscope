@@ -18,13 +18,13 @@ Download the 3MF and open it as a project in Creality Print. Download the HTML a
 
 The star LED shines down through one or two adjustable condenser lenses and a six-position aperture disk. The specimen sits directly on the stage and can be moved by hand in X and Y. The objective and camera share a moving carriage. Once their spacing is set, the fine-focus wheel moves them together while the stage and illumination stay in place.
 
-The lower condenser lens has its own height-adjustment knob. This changes how the light is concentrated at the specimen. The aperture disk selects a physical opening of **3, 5, 7, 10, 14 or 18 mm**. The disk clicks into each position, with the diameter marked on the rim.
+The lower condenser lens has its own height-adjustment knob. This changes how the light is concentrated at the specimen. The aperture disk selects a physical opening of **1, 2, 3, 5 or 9 mm**. The disk clicks into each position, with the diameter marked on the rim.
 
 Open **Detalhe do foco** in the [3D viewer](Microscopio_3D.html) to see the tower mount and moving carriage.
 
 ## What comes in the printable kit
 
-The [3MF project](Microscopio_K1C.3mf) contains **38 printable pieces on ten plates**. Of these, **32 are PLA parts** and **6 are TPU springs**. The TPU pieces are three alternative pairs. Install one pair and keep the others for fitting. The lenses, camera, LED and metal hardware are supplied separately.
+The [3MF project](Microscopio_K1C.3mf) contains **45 printable pieces on twelve plates**. Of these, **39 are PLA parts** and **6 are TPU springs**. The TPU pieces are three alternative pairs. Install one pair and keep the others for fitting. The lenses, camera, LED and metal hardware are supplied separately.
 
 | Plate | Material | Count | Printed pieces |
 | --- | --- | ---: | --- |
@@ -33,11 +33,24 @@ The [3MF project](Microscopio_K1C.3mf) contains **38 printable pieces on ten pla
 | 3 | PLA | 5 | Flat XY stage, camera fork guides and three lighting knobs |
 | 4 | PLA | 2 | Camera stop ring and spare focus wheel |
 | 5 | PLA | 6 | Two lens rings, optional condenser holder, LED arm, LED tray and LED retainer |
-| 6 | PLA | 6 | Aperture disk and support, rear knob, lower condenser holder, guide and knob |
+| 6 | PLA | 5 | Aperture support, rear knob, lower condenser holder, guide and knob |
 | 7 | TPU | 6 | Two springs each at 2.2, 2.7 and 3.2 mm |
 | 8 | PLA | 3 | Tower guide with wheel cage, carriage shoe and RMS holder |
 | 9 | PLA | 1 | Short MD500 camera fork |
 | 10 | PLA | 4 | Two extended MD500 bridges and two telescoping light shields |
+| 11 | PLA | 1 | Aperture disk with experimental darkfield position |
+| 12 | PLA | 7 | Optional 55 mm LWL7B focus conversion, 0.12 mm layers |
+
+### Optional metal focus rail
+
+Measured assembly height is 7.97 mm. Each rear lip is 1.02 mm thick with 0.45 mm clearance to the base. Deburr and check for rubbing before loading.
+
+Download the [offline viewer](Microscopio_3D.html) and select **Detalhe do foco**. Uncheck **Guia metálica LWL7B** to compare with the printed guide in the original assembly illustrations. The metal rail and block use simplified geometry. For an existing microscope print only plate 12. Check shoe supports in the slicer. Supply eight extra M4 × 16 screws and nuts.
+
+1. Support the optics. Detach the RMS holder at its two screws and remove the tower guide. Keep the M5 hardware, wheel and tower screws. Seat the two tower nuts below the new rail bed.
+2. Center the block on its rail. Seat its four-hole face in the shoe. Fit the side clamps behind the metal edges with nuts facing the tower. With the RMS holder still off, install two M4 × 16 screws from the front per clamp (11 mm apart). Tighten gradually in a cross pattern just until play disappears. Avoid bending the thin lips. Check clearance behind the lips.
+3. Fit the M5 screw and locknut, insert the wheel hex up and start threading with the rail still free. Remove one orange plug at a time while keeping the block captive. Rest the rail on the cradle and fit both bridges with two M4 × 16 each and nuts behind. The raised stop goes at the top. Tighten evenly without bending the rail.
+4. Install the spacer under the two M4 × 20 heads behind the tower. Check that the screw tips clear the rail. Test 6 mm unloaded with the wheel. Stop if it binds or rocks. Reattach the RMS holder with its original screws and check alignment without a slide.
 
 ## What you supply
 
@@ -101,9 +114,9 @@ The printed cartridge is removable for LED replacement. The red and blue in the 
 
 The assembled column is **433 mm** tall and the base measures **172 × 176 mm**. The column prints in two flat sections. The longest section is **213 mm**, and the base is **38 mm** tall as oriented for printing. The project is arranged for the K1C's **220 × 220 × 250 mm** build volume. [Creality K1 series specifications](https://www.creality.com/compare/compare-k1-flagship-series)
 
-1. Download the [3MF](Microscopio_K1C.3mf). Open it as a **project** in Creality Print so all ten plates and their part names load. Check that the selected printer is a K1C with a **0.4 mm nozzle**.
+1. Download the [3MF](Microscopio_K1C.3mf). Open it as a **project** in Creality Print so all twelve plates and their part names load. Check that the selected printer is a K1C with a **0.4 mm nozzle**.
 2. Select the plate you intend to print, then slice and inspect its preview. Pay particular attention to the long columns on plate 1 and the internal RMS thread on plate 8. The columns are already oriented flat. On plate 8, the guide and carriage are laid out with the direction of travel parallel to the bed so the layer lines on the sliding faces follow the travel. The separate RMS holder prints with the threaded bore vertical. Reuse an existing Ø36 × 9 mm M5 wheel, or print a replacement from plate 4.
-3. Print **plates 1–6 and 8–10 in PLA**. Check the MD500 nose in the stop ring from plate 4 and the objective in the RMS holder from plate 8. Start the objective thread with your fingers and stop if it binds.
+3. Print **plates 1–6 and 8–11 in PLA**. Check the MD500 nose in the stop ring from plate 4 and the objective in the RMS holder from plate 8. Start the objective thread with your fingers and stop if it binds.
 4. Load **TPU for plate 7**. When sending the plate to a single-nozzle printer, make sure the TPU in the slicer is mapped to the material actually loaded in the printer. Print the springs as pairs and mark their heights before mixing them. The 2.2 mm pair is the first one to try.
 5. Keep each plate's parts together until assembly. Remove any brim or first-layer lip from bolt holes, guide slots, the sliding fork and the faces that mate at the column seam. Clean the sliding surfaces before checking their fit.
 
@@ -134,7 +147,7 @@ Lay out the parts on a clean table with the [fastener list](#fasteners-materials
 | Camera stop ring | `Anel da MD500 com batente axial` | Ring with a Ø23.65 mm entry bore and a shoulder stop for the MD500 |
 | Camera fork and guides | `Forquilha inferior com trava de dedo` and `Guias inferiores da forquilha da MD500` | Fork has a release tab, and the guide piece has two tracks for the fork |
 | Lower and upper condenser holders | `Porta-lente 1 Ø25` and `Porta-lente 2 Ø25` | Holder 1 fits the height-adjustment guide. Holder 2 bolts directly to the rail. |
-| Aperture disk | `Disco do diafragma · seis aberturas` | Round disk with six different hole sizes and engraved numbers |
+| Aperture disk | `Disco do diafragma · campo escuro e cinco aberturas` | Five numbered openings and an Ø9/7 mm darkfield mask |
 
 ### Frame
 
@@ -319,13 +332,13 @@ Place the arm in the upper column slot closest to the stage. Fit the screw from 
 
 **Parts**
 
-Aperture disk (plate 6), M4 × 16 axle, thin washer and M4 nut.
+Aperture disk (plate 11), M4 × 16 axle, thin washer and M4 nut.
 
-Place the numbered side of the disk up. Fit the axle through its center and tighten the nut until the disk sits flat but still turns.
+Turn the support over so its detent points down. Fit the disk under the support with its markings facing down. Reuse the axle, washer and nut. Tighten until the disk sits flat and still turns. Check clearance to the slide.
 
 **Check**
 
-Each click lines up one hole and its engraved diameter with the front tab.
+Each click lines up one position with the front tab. The dash marks the experimental darkfield setting. Its central mask is 1.2 mm thick and the aperture has a beveled edge. Test contrast with the objective installed.
 
 #### 23. Mount the guide for the lower condenser
 
@@ -489,7 +502,7 @@ An external lamp is enough for the first focus test. For a powered cartridge, us
 | The fine-focus wheel spins freely | Check that the M5 nut is seated in the wheel and engaged with the lead screw. |
 | The camera has a gap below its stop | Check that the nose is fully inserted, both TPU springs are fitted, and the fork tab is latched. Try the next spring height if the current pair leaves play. |
 | The fork is hard to insert or remove | Unplug USB, support the camera, check the tracks for a first-layer lip, then try the thinner spring pair. Press the release tab inward before pulling the fork forward. |
-| The live image is black | Check the camera feed first, then the light above the stage, the selected aperture and the alignment of the holes. Open the aperture to 18 mm for the initial test. |
+| The live image is black | Check the camera feed first, then the light above the stage, the selected aperture and the alignment of the holes. Open the aperture to 9 mm for the initial test. |
 | The field is lit but never becomes sharp | Start with a simple high-contrast slide and a thin coverslip facing the objective. Check the camera spacing and the actual objective working distance before moving closer to the glass. |
 | The image shifts when the USB cable moves | Give the cable more slack and make sure the camera fork is latched. Check that the two screws holding the camera stop ring to the bridge are tight. |
 | The lower condenser does not move with its side knob | Confirm that the nut is trapped in the printed guide and that the holder's tongue rests on the end of the M4 screw. Check for rubbing against the aperture assembly or the lens above. |

@@ -318,7 +318,7 @@ add('Cartucho do LED com canais de contato',cassette,5,(49,174),amber,'ledseat',
 add('Presilha do LED com dois parafusos',lid,5,(149,190),blue,'ledcap',(0,0,419.9),turn=(180,0,0))
 
 # Uma lingueta lateral flexiona no plano de impressão e indexa o disco pela borda.
-apertures = (3,5,7,10,14,18)
+apertures = (9,1,2,3,5,9)
 dia_arm = combine([arm(45,18.3,8),box(16,30,-7,7,0,8),
                    box(-5,4,-39.9,-20,0,8),box(3.9,24,-39.9,-37.9,0,8),
                    cyl(2.1,0,10.45,24,-37.45)])
@@ -330,7 +330,7 @@ def aperture_number(number,angle):
         (-.85,.85,-2.18,-1.66),(-1.20,-.68,-1.91,-.08),
         (-1.20,-.68,.08,1.91),(-.85,.85,-.26,.26),
     )
-    digits = {'0':'012345','1':'12','3':'01236','4':'1256','5':'02356','7':'012','8':'0123456'}
+    digits = {'0':'012345','1':'12','2':'01346','9':'012356','3':'01236','4':'1256','5':'02356','7':'012','8':'0123456'}
     value = str(number)
     for i,digit in enumerate(value):
         shift = (i-(len(value)-1)/2)*2.85
@@ -344,17 +344,76 @@ dia_disc = cut(cyl(74,0,2.8,n=180),cyl(M4,-1,4),
                  for i,d in enumerate(apertures)],
                *[cyl(4.0,-1,4,37.55*math.cos(math.radians(-90+i*60)),
                      37.55*math.sin(math.radians(-90+i*60))) for i in range(6)],
-               *[mark for i,d in enumerate(apertures) for mark in aperture_number(d,-90+i*60)])
+               *[mark for i,d in enumerate(apertures) if i for mark in aperture_number(d,-90+i*60)],
+               box(-1.65,1.65,-32.2,-31.2,2.2,3),
+               *[m.Manifold.cylinder(2.9-h,d/2,d/2+2.9-h,circular_segments=96)
+                 .translate((-24*math.cos(i*math.tau/6),-24*math.sin(i*math.tau/6),h))
+                 for i,d in enumerate(apertures) for h in [1.2 if i==0 else .6]])
+darkfield_mask = combine([
+    cyl(7,0,1.2),
+    *[box(2.8,5,-.5,.5,0,1.2).rotate((0,0,angle)) for angle in (0,120,240)],
+]).translate((-24,0,0))
+dia_disc = combine([dia_disc,darkfield_mask])
 add('Braço ajustável do diafragma',dia_arm,6,(55,70),teal,'dia',(0,0,307))
-add('Disco do diafragma · seis aberturas',dia_disc,6,(148,91),'#465261','diadisc',(24,0,315.25))
+add('Disco do diafragma · campo escuro e cinco aberturas',dia_disc,11,(110,110),'#465261','diadisc',(-24,0,306.75))
 dia_thumb = combine([cyl(11,0,10),fingerwheel(19,6,8).translate((0,0,8))])
 dia_thumb = cut(dia_thumb,cyl(5,-1,15),cyl(8.35,-1,3.55,n=6))
 add('Manípulo traseiro do diafragma',dia_thumb.rotate((-90,0,0)),6,(53,150),amber,'dia',
     (0,73,311),turn=(-90,0,0))
 
+# Alternativa de bancada. Coordenadas montadas, roda no extremo superior.
+LWL_H = 7.97  # altura montada medida com paquímetro
+face = 56-LWL_H
+rear = face+6.50
+zc = 250.2
+def lwl(name,part,x,y,angle=90):
+    add('LWL7B · '+name,part,12,(x,y),teal,'lwl',turn=(angle,0,0))
+
+# Porcas embutidas antes de assentar o trilho. Alívio das cabeças da emenda.
+fixed = combine([box(-23,23,56,62,204,279),
+                 box(-8,8,31,57,205,209.7),box(-8,8,31,56.5,219.3,222)])
+fixed = cut(fixed,cyl(M5,204,225,0,37),
+            *[yhole(M4,55,63,0,z) for z in FOCUS_MOUNT_Z],
+            *[yhole(8.45,55,59.45,0,z,6) for z in FOCUS_MOUNT_Z],
+            *[yhole(8,58.8,63,x,z) for x in (-15,15) for z in (209,217,229,237)])
+for i,z in enumerate((226.6,272.6)):
+    cap=box(-13,13,45.7,55.88,z-4.4,z+4.4)
+    # Pontas do trilho em 222.2 e 276.99. Ressalto externo impede migração.
+    a,b=277.15,278.8
+    if i: cap=combine([cap,box(-4,4,50,55.88,a,b),box(-4,4,49,51,z,b)])
+    cap=cut(cap,box(-3.62,3.62,51.21,57,222,277.15))
+    for x in (-7.1,7.1):
+        fixed=cut(fixed,yhole(M4,55,63,x,z),yhole(8.45,58.5,63,x,z,6))
+        cap=cut(cap,yhole(M4,44,57,x,z))
+    lwl('Ponte '+('superior' if i else 'inferior'),cap,105,35+i*28)
+lwl('Base da coluna',fixed,43,60,-90)
+spacer=cut(box(-6,6,72,76.25,228,264),*[yhole(M4,71,77,0,z) for z in FOCUS_MOUNT_Z])
+lwl('Calço traseiro M4x20',spacer,150,45)
+
+# Frente rígida e dois grampos independentes. As abas só apoiam nas bordas.
+front=combine([shoe_arm.translate((0,0,244.5)),box(-23,23,43,face,237.2,263.2),
+               *[box(x,x+13,39.3,face+1,237.2,263.2) for x in (-23,10)],
+               box(-23,23,face-.2,face+2.6,237.2,263.2)])
+front=cut(front,box(-8.65,8.65,face,52,zc-11.32,zc+11.32),
+          box(-4.3,4.3,face,53,237,264),
+          cyl(M5,232,246,0,37),
+          m.Manifold.cylinder(3.35,2.70,5.25,circular_segments=72).translate((0,37,241.2)),
+          *[cyl(M4,233,246,x,rms_joint_y) for x in rms_joint_x])
+clamp_x = 17.5
+clamp_z = (zc-5.5,zc+5.5)
+for i,x in enumerate((-clamp_x,clamp_x)):
+    jaw=combine([box(8.7,23,face+2.8,55.55,zc-11,zc+11),
+                 box(4.5,10,rear,55.55,zc-6,zc+6)])
+    for z in clamp_z:
+        front=cut(front,yhole(M4,38,53,x,z))
+        jaw=cut(jaw,yhole(M4,49,57,clamp_x,z),yhole(8.45,52.1,57,clamp_x,z,6))
+    if not i: jaw=jaw.mirror((1,0,0))
+    lwl('Grampo '+str(i+1),jaw,104+i*35,105,-90)
+lwl('Sapata M5',front,48,154,-90)
+
 PLATES = ['Colunas e emenda','Base com lastro','Platina XY e manípulos',
           'Anel da câmera e roda de reposição','Porta-lentes e LED','Diafragma e ajuste da lente inferior','Molas da câmera · usar TPU',
-          'Foco manual','Forquilha curta da MD500','Curso ampliado da MD500']
+          'Foco manual','Forquilha curta da MD500','Curso ampliado da MD500','Disco do diafragma com campo escuro','Foco LWL7B experimental']
 CORE = 'http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
 PROD = 'http://schemas.microsoft.com/3dmanufacturing/production/2015/06'
 BAMBU = 'http://schemas.bambulab.com/package/2021'
@@ -463,9 +522,9 @@ def write_3mf(assembly,settings):
             node = ET.SubElement(config,'object',id=str(parent))
             meta(node,'name',part.name)
             meta(node,'extruder',2 if part.plate == 7 else 1)
-            if part.plate in (4,8,9,10):
+            if part.plate in (4,8,9,10,11,12):
                 meta(node,'layer_height','0.12')
-            if part.solid is focus_carriage:
+            if part.solid is focus_carriage or part.solid is front:
                 meta(node,'enable_support','1')
                 meta(node,'support_on_build_plate_only','1')
                 meta(node,'brim_type','outer_only')
@@ -537,8 +596,8 @@ def hardware():
     lens_screw = combine([cyl(4,-20,.1),cyl(7,0,4)]).rotate((180,0,0))
     show(lens_screw,'M4 × 20 · altura da lente inferior','lowerknob',(39,57,313.4))
     nut(4,7,3.2,'lowerbase',(39,57,322.7))
-    screw(4,16,'dia',(24,0,318.05),'M4 × 16 · eixo do diafragma')
-    nut(4,7,3.2,'dia',(24,0,307),(180,0,0))
+    screw(4,16,'dia',(-24,0,303.95),'M4 × 16 · eixo do diafragma',(180,0,0))
+    nut(4,7,3.2,'dia',(-24,0,315))
     for x in (-42,42):
         z = CAMERA_Z+8.5
         screw(4,20,'camera',(x,12,z),'M4 × 20 · calibração da MD500',(-90,0,0))
@@ -558,6 +617,21 @@ def hardware():
     for z in FOCUS_MOUNT_Z:
         screw(4,20,'objbase',(0,72,z),'M4 × 20 · guia de foco na torre',(-90,0,0))
         nut(4,7,3.2,'objbase',(0,57.5,z),(90,0,0))
+    for item in items:
+        if item['group']=='objbase':
+            item['guide']='printed'
+    start=len(items)
+    for z in FOCUS_MOUNT_Z:
+        screw(4,20,'objbase',(0,76.25,z),'M4 × 20 · base LWL7B',(-90,0,0))
+        nut(4,7,3.2,'objbase',(0,59.45,z),(90,0,0))
+    for group,xs,zs,y,seat in [('objbase',(-7.1,7.1),(226.6,272.6),45.7,58.5),
+                               ('obj',(-clamp_x,clamp_x),clamp_z,39.3,52.1)]:
+        for x in xs:
+            for z in zs:
+                screw(4,16,group,(x,y,z),'M4 × 16 · LWL7B',(90,0,0))
+                nut(4,7,3.2,group,(x,seat,z),(-90,0,0))
+    for item in items[start:]:
+        item['guide']='metal'
     lead = combine([cyl(4.95,-50,-2.5),m.Manifold.cylinder(2.8,2.4,4.7,circular_segments=72).translate((0,0,-2.8))])
     show(lead,'M5 × 50 escareado · fuso de ajuste fino','obj',(0,FOCUS_SCREW_Y,244.5))
     nut(5,8,3.9,'obj',(0,FOCUS_SCREW_Y,239.5),(180,0,0))
@@ -572,7 +646,25 @@ def write_view(assembly,bundle):
     import base64
     import gzip
 
-    data = [representation(p.solid,p.name,p.group,p.shift,p.color,p.visibility,p.angle) for p,_ in assembly]
+    data = []
+    for p,_ in assembly:
+        if p.group == "lwl":
+            moving = p.solid is front or 'Grampo' in p.name
+            data.append(dict(representation(p.solid,p.name,'obj' if moving else 'objbase',
+                                            p.shift,amber if moving else teal),guide='metal'))
+            continue
+        solid = p.solid
+        if solid is dia_arm:
+            solid = solid.rotate((0,180,0)).translate((0,0,8))
+        elif solid is dia_disc:
+            solid = solid.rotate((0,180,0))
+        data.append(representation(solid,p.name,p.group,p.shift,p.color,p.visibility,p.angle))
+        if solid is focusarm or solid is focus_carriage:
+            data[-1]['guide']='printed'
+    track=box(-3.48,3.48,51.21,56,222.2,276.99)
+    block=box(-8.5,8.5,face,rear,zc-11.165,zc+11.165)-box(-4,4,51.21,56,230,270)
+    for solid,label,group in [(track,'Trilho LWL7B','objbase'),(block,'Carrinho LWL7B','obj')]:
+        data.append(dict(representation(solid,label,group,(0,0,0),'#cad4de'),guide='metal'))
     # As molas já comprimidas aparecem na montagem, na altura do batente.
     compressed_pad = cut(box(-3.1,3.1,-4.05,4.05,0,1.7),
                          box(-3.5,3.5,-3.18,3.18,.43,1.16))
